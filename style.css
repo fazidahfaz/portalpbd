@@ -587,6 +587,57 @@ footer {
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
+/* ---------- SAIZ TEKS LEBIH BESAR (override) ---------- */
+body { font-size: 17px; }
+.hero .titles h1 { font-size: clamp(24px, 3.4vw, 34px); }
+.titles p { font-size: clamp(14px, 1.7vw, 17px); }
+.year-pill { font-size: 15px; }
+.tab { font-size: 16px; padding: 16px 20px 15px; }
+.status-bar-inner, .pesan { font-size: 15.5px; }
+.pill-demo { font-size: 13px; }
+.welcome h2 { font-size: clamp(28px, 4.4vw, 44px); }
+.welcome p { font-size: 17px; }
+.welcome-tag, .chip { font-size: 14px; }
+.btn { font-size: 15.5px; padding: 11px 18px; }
+.btn-besar { font-size: 17px; padding: 15px 30px; }
+.blok-tajuk { font-size: 23px; }
+.blok-teks { font-size: 16.5px; }
+.section-head h2 { font-size: 28px; }
+.section-sub { font-size: 16px; }
+.card h3 { font-size: 19px; }
+.card-sub { font-size: 15px; }
+.stat-label { font-size: 14px; }
+.stat-val { font-size: 38px; }
+.stat-sub { font-size: 15px; }
+.stat-ikon { width: 44px; height: 44px; flex-basis: 44px; font-size: 19px; }
+.ciri strong, .info-item strong { font-size: 17px; }
+.ciri p, .info-item p { font-size: 15.5px; }
+.ciri-ikon { font-size: 28px; }
+.tp-no { font-size: 14px; }
+.tp-card strong { font-size: 17px; }
+.tp-card p { font-size: 15px; }
+.menu-card strong { font-size: 18px; }
+.menu-card .ket { font-size: 15.5px; }
+.menu-ikon { width: 56px; height: 56px; font-size: 26px; }
+.link-item span { font-size: 16px; }
+.doc-nama { font-size: 16.5px; }
+.doc-no { font-size: 13px; }
+.doc-btn .btn { font-size: 13.5px; padding: 9px 13px; }
+.mini-label { font-size: 13px; }
+.mini-stat strong { font-size: 28px; }
+.mini-sub { font-size: 14px; }
+.carian input { font-size: 16px; }
+.filter-btn { font-size: 15px; }
+.info-kosong { font-size: 16px; }
+table { font-size: 16px; }
+th { font-size: 14px; }
+th, td { padding: 13px 15px; }
+footer { font-size: 15px; }
+.org-label { font-size: 13px; }
+.org-jawatan { font-size: 15.5px; }
+.org-utama .org-jawatan { font-size: 17px; }
+.demo-banner, .toast { font-size: 15.5px; }
+
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 900px) {
   .charts { grid-template-columns: 1fr; }
