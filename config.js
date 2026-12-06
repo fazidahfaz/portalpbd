@@ -11,7 +11,7 @@ const CONFIG = {
 
   // Logo rasmi sekolah: laluan fail (contoh 'assets/logo.png') atau URL.
   // Kosong = kotak 'LOGO' sementara.
-  logoUrl: '',
+  logoUrl: 'assets/logo-smkl.gif',
 
   // Data dashboard sebenar: URL Google Apps Script (web app) yang pulangkan JSON.
   // Kosong = paparan DATA DEMO.
