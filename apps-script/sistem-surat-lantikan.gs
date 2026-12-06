@@ -277,8 +277,17 @@ function satuHalaman(body) {
   while (body.getNumChildren() > 1) {
     const akhir = body.getChild(body.getNumChildren() - 1);
     if (akhir.getType() !== DocumentApp.ElementType.PARAGRAPH || akhir.asParagraph().getText().trim() !== '') break;
-    try { body.removeChild(akhir); } catch (e) { akhir.asParagraph().clear(); break; }
+    try { body.removeChild(akhir); } catch (e) { break; }
   }
+  // Perenggan terakhir yang tidak boleh dibuang dikecilkan supaya tidak menolak ke halaman kedua.
+  const akhir = body.getChild(body.getNumChildren() - 1);
+  if (akhir.getType() === DocumentApp.ElementType.PARAGRAPH && akhir.asParagraph().getText().trim() === '') {
+    const p = akhir.asParagraph();
+    p.clear();
+    p.setSpacingBefore(0).setSpacingAfter(0).setLineSpacing(0.5);
+    p.editAsText().setFontSize(1);
+  }
+  body.setMarginBottom(Math.min(body.getMarginBottom(), 36));
 }
 
 function respon(obj) {
