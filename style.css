@@ -374,6 +374,76 @@ th {
 }
 tbody tr:hover td { background: #f8fbff; }
 
+/* ---------- INFO: RINGKASAN, CARIAN, TAPISAN ---------- */
+.info-ringkasan {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.mini-stat {
+  background: #fff;
+  border: 1px solid var(--sempadan);
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+}
+.mini-label { font-size: 11px; font-weight: 700; letter-spacing: 0.7px; text-transform: uppercase; color: var(--muted); }
+.mini-stat strong { font-size: 22px; color: var(--navy); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.mini-sub { font-size: 12px; color: var(--muted); }
+
+.info-tapis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 16px;
+}
+.carian {
+  position: relative;
+  flex: 1 1 260px;
+  display: flex;
+  align-items: center;
+}
+.carian-ikon { position: absolute; left: 12px; font-size: 13px; pointer-events: none; }
+.carian input {
+  width: 100%;
+  padding: 9px 12px 9px 34px;
+  font: inherit;
+  font-size: 14px;
+  border: 1px solid var(--sempadan);
+  border-radius: 9px;
+  background: #f8fafc;
+  color: var(--teks);
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.carian input:focus { outline: none; border-color: var(--cyan); box-shadow: 0 0 0 3px rgba(34, 195, 230, 0.2); }
+.filter-group { display: flex; flex-wrap: wrap; gap: 6px; }
+.filter-btn {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--sempadan);
+  background: #f8fafc;
+  color: var(--muted);
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
+}
+.filter-btn:hover { color: var(--navy); border-color: #bcd3f5; }
+.filter-btn.is-active { background: var(--navy); color: var(--cyan); border-color: var(--navy); }
+.info-kosong { text-align: center; color: var(--muted); font-size: 14px; margin-top: 12px; }
+.doc-row[hidden], .kategori-grid .card[hidden] { display: none !important; }
+
+/* Lencana DATA DEMO berkelip perlahan */
+.pill-demo { animation: denyut 2s ease-in-out infinite; }
+@keyframes denyut { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
 /* ---------- FOOTER & TOAST ---------- */
 footer {
   background: var(--navy);

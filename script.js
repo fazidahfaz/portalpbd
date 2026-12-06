@@ -108,7 +108,9 @@
 
       kat.dokumen.forEach((doc) => {
         const row = document.createElement('div');
-        row.className = 'doc';
+        row.className = 'doc doc-row';
+        row.dataset.kat = kat.kategori.charAt(0);
+        row.dataset.cari = (doc.no + ' ' + doc.nama + ' ' + kat.kategori).toLowerCase();
 
         const ikon = document.createElement('span');
         ikon.className = 'doc-ikon';
@@ -145,7 +147,60 @@
         card.appendChild(row);
       });
 
+      card.dataset.kat = kat.kategori.charAt(0);
       wrap.appendChild(card);
+    });
+
+    renderInfoRingkasan();
+    setupInfoTapis();
+  }
+
+  // Ringkasan kiraan dokumen, dikira daripada config.js (bukan nombor tetap).
+  function renderInfoRingkasan() {
+    const kiraan = { A: 0, B: 0, C: 0 };
+    CONFIG.infoPBD.forEach((kat) => {
+      kiraan[kat.kategori.charAt(0)] = kat.dokumen.length;
+    });
+    $('info-jumlah').textContent = kiraan.A + kiraan.B + kiraan.C;
+    $('info-a').textContent = kiraan.A;
+    $('info-b').textContent = kiraan.B;
+    $('info-c').textContent = kiraan.C;
+  }
+
+  // Carian teks dan tapisan kategori bekerja bersama.
+  function setupInfoTapis() {
+    let kategoriAktif = 'ALL';
+    const input = $('info-carian');
+
+    function tapis() {
+      const q = input.value.trim().toLowerCase();
+      let kelihatan = 0;
+
+      document.querySelectorAll('.doc-row').forEach((row) => {
+        const padan = (kategoriAktif === 'ALL' || row.dataset.kat === kategoriAktif)
+          && (q === '' || row.dataset.cari.includes(q));
+        row.hidden = !padan;
+        if (padan) kelihatan++;
+      });
+
+      // Sembunyikan kad kategori yang tiada dokumen kelihatan.
+      document.querySelectorAll('#info-kategori > .card').forEach((card) => {
+        card.hidden = card.querySelectorAll('.doc-row:not([hidden])').length === 0;
+      });
+
+      $('info-kosong').hidden = kelihatan > 0;
+    }
+
+    input.addEventListener('input', tapis);
+
+    document.querySelectorAll('.filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        kategoriAktif = btn.dataset.kat;
+        document.querySelectorAll('.filter-btn').forEach((b) => {
+          b.classList.toggle('is-active', b === btn);
+        });
+        tapis();
+      });
     });
   }
 
