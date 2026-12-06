@@ -378,7 +378,7 @@ tbody tr:hover td { background: #f8fbff; }
 .welcome {
   background:
     linear-gradient(135deg, rgba(11, 31, 75, 0.82) 0%, rgba(18, 52, 115, 0.72) 60%, rgba(11, 111, 143, 0.6) 100%),
-    url('assets/gambar-sekolah.jpg') center bottom / 58% auto no-repeat #0b1f4b;
+    url('assets/gambar-sekolah.png') center bottom / 82% auto no-repeat #0b1f4b;
   color: #fff;
   border-radius: 18px;
   padding: 36px 32px;
@@ -763,3 +763,31 @@ footer { font-size: 12px; }
 @media (max-width: 560px) {
   .org-row { gap: 10px; }
 }
+
+/* Makluman UASA */
+.uasa-blok { border-left: 4px solid #c62828; }
+.uasa-list { margin: 10px 0 0 18px; font-size: 13.5px; color: var(--teks); }
+.uasa-list li { margin-bottom: 4px; }
+.uasa-nota { margin-top: 12px; font-size: 13px; color: var(--muted); }
+.uasa-sumber { margin-top: 10px; font-size: 12px; color: var(--muted); font-style: italic; }
+.uasa-carta { display: block; width: 100%; height: auto; margin-top: 12px; border-radius: 10px; border: 1px solid var(--sempadan); }
+
+/* Telefon: gambar memenuhi blok seperti asal */
+@media (max-width: 560px) {
+  .welcome {
+    background:
+      linear-gradient(135deg, rgba(11, 31, 75, 0.82) 0%, rgba(18, 52, 115, 0.72) 60%, rgba(11, 111, 143, 0.6) 100%),
+      url('assets/gambar-sekolah.png') center bottom / cover no-repeat #0b1f4b;
+  }
+}
+
+/* Tugasan terkini (Utama) */
+.tugasan-blok { border-left: 5px solid #e11d48; }
+.tugasan-list { margin: 8px 0 0 18px; padding: 0; font-size: 0.95rem; font-weight: 600; color: #0b1f4b; }
+.tugasan-kelip { background: #e11d48; color: #fff; animation: tugasan-kelip 1s steps(2, start) infinite; }
+@keyframes tugasan-kelip { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .tugasan-kelip { animation: none; } }
+.tugasan-list a { color: #0b1f4b; text-decoration: underline; }
+.tugasan-blok { display: block; text-decoration: none; color: inherit; cursor: pointer; }
+.tugasan-blok:hover { box-shadow: 0 8px 22px rgba(11,31,75,.15); }
+.tugasan-list li { text-decoration: underline; }
