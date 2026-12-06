@@ -343,6 +343,11 @@
   const KUNCI = 'sistemSurat2027';
 
   const $ = (id) => document.getElementById(id);
+  // Kenal nama status lama (Apps Script versi lama) supaya flow tetap berjalan
+  function normStatus(t) {
+    const peta = { 'SURAT LANTIKAN DIJANA': 'BELUM MENJAWAB', 'BELUM MEMBERI JAWAPAN': 'BELUM MENJAWAB', 'MENUNGGU AKUAN TERIMA': 'MENUNGGU AKUAN', 'SETUJU / DISAHKAN': 'SUDAH TERIMA' };
+    return peta[t] || t || 'BELUM MENJAWAB';
+  }
   let keadaan = { id: null, nama: '', jenis: '', mapel: [], status: 'BELUM DIJANA', penerimaan: '', akuan: '', pengesahan: '', failSurat: '', failAkuan: '' };
   let senaraiMp = [];
 
@@ -493,7 +498,7 @@
     try {
       const hasil = await hantarPelayan({ tindakan: 'hantar', nama, jenis, mapel: JSON.stringify(senaraiMp) });
       if (!hasil.ok) return papar('ralat', hasil.mesej || 'Berlaku ralat.');
-      keadaan = { id: hasil.id, nama, jenis, mapel: [...senaraiMp], status: hasil.status, penerimaan: hasil.penerimaan, akuan: '', pengesahan: '', failSurat: hasil.fail || '', failAkuan: hasil.failAkuan || '' };
+      keadaan = { id: hasil.id, nama, jenis, mapel: [...senaraiMp], status: normStatus(hasil.status), penerimaan: hasil.penerimaan, akuan: '', pengesahan: '', failSurat: hasil.fail || '', failAkuan: hasil.failAkuan || '' };
       simpan();
       papar('ok', hasil.mesej);
       aturPaparan();
@@ -513,7 +518,7 @@
     try {
       const hasil = await hantarPelayan({ tindakan: 'jawab', id: keadaan.id, jawapan });
       if (!hasil.ok) return papar('ralat', hasil.mesej || 'Berlaku ralat.');
-      keadaan.status = hasil.status;
+      keadaan.status = normStatus(hasil.status);
       keadaan.penerimaan = hasil.penerimaan;
       keadaan.akuan = hasil.akuan || (jawapan === 'TIDAK' ? 'TIDAK TERIMA' : '');
       if (hasil.fail) keadaan.failAkuan = hasil.fail;
@@ -536,7 +541,7 @@
     try {
       const hasil = await hantarPelayan({ tindakan: 'sahkan', id: keadaan.id });
       if (!hasil.ok) return papar('ralat', hasil.mesej || 'Berlaku ralat.');
-      keadaan.status = hasil.status;
+      keadaan.status = normStatus(hasil.status);
       keadaan.penerimaan = 'SETUJU';
       keadaan.akuan = 'AKUAN TERIMA DISAHKAN';
       keadaan.pengesahan = hasil.pengesahan;
@@ -592,10 +597,10 @@
     try {
       const simpanan = JSON.parse(localStorage.getItem(KUNCI) || 'null');
       if (!simpanan || !simpanan.id) { aturPaparan(); return; }
-      keadaan = simpanan;
+      keadaan = simpanan; keadaan.status = normStatus(keadaan.status);
       const r = await hantarPelayan({ tindakan: 'semak', id: keadaan.id });
       if (r.ok) {
-        keadaan.status = r.status; keadaan.penerimaan = r.penerimaan; keadaan.akuan = r.akuan; keadaan.pengesahan = r.pengesahan || '';
+        keadaan.status = normStatus(r.status); keadaan.penerimaan = r.penerimaan; keadaan.akuan = r.akuan; keadaan.pengesahan = r.pengesahan || '';
         keadaan.failSurat = r.failSurat || keadaan.failSurat || ''; keadaan.failAkuan = r.failAkuan || keadaan.failAkuan || '';
         simpan();
       }
