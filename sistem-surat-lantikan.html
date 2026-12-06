@@ -138,6 +138,12 @@
   .btn { border-radius:14px !important; box-shadow:0 2px 0 rgba(15,23,42,.12) !important; }
   .tag { border-radius:10px !important; box-shadow:none !important; background:#e0f2fe !important; color:#0c4a6e; }
   @media (max-width:860px) { main > .kad, #bahagian-status, #bahagian-surat, #bahagian-soalan, #bahagian-tidak, #bahagian-akuan, #bahagian-pengesahan, #bahagian-tindakan { grid-column:1 / -1 !important; grid-row:auto; position:static; } }
+
+  .mp-drop { margin-top:6px; border:1px solid #cbd5e1; border-radius:14px; background:#fff; }
+  .mp-drop summary { padding:12px 16px; cursor:pointer; font-weight:600; color:#142B4D; list-style:none; }
+  .mp-drop summary::after { content:" ▾"; float:right; }
+  .mp-drop[open] summary::after { content:" ▴"; }
+  .mp-drop .mp-grid { padding:0 12px 12px; max-height:320px; overflow:auto; }
 </style>
 </head>
 <body>
@@ -268,6 +274,8 @@
       </datalist>
 
     <label>Mata pelajaran (MP) - boleh pilih lebih dari satu</label>
+    <details class="mp-drop" id="mpDrop">
+      <summary id="mpRingkas">Pilih mata pelajaran</summary>
     <div class="mp-grid">
       <label class="mp-kotak"><input type="checkbox" class="mp-pilih" value="Bahasa Melayu"><span>Bahasa Melayu</span></label>
       <label class="mp-kotak"><input type="checkbox" class="mp-pilih" value="Bahasa Inggeris"><span>Bahasa Inggeris</span></label>
@@ -282,6 +290,7 @@
       <label class="mp-kotak"><input type="checkbox" class="mp-pilih" value="PJPK"><span>PJPK</span></label>
       <label class="mp-kotak"><input type="checkbox" id="mpLainChk"><span>Lain-lain</span></label>
     </div>
+    </details>
     <input type="text" id="mpLain" placeholder="Tulis MP lain (jika ada)" style="margin-top:10px">
 
     <button type="button" class="btn btn-navy btn-besar" id="btnJana">JANA SURAT LANTIKAN</button>
@@ -630,6 +639,14 @@
       aturPaparan();
     } catch (err) { aturPaparan(); }
   })();
+
+  // Ringkasan pilihan MP pada dropdown
+  function ringkasMp() {
+    const dipilih = [...document.querySelectorAll('.mp-pilih:checked')].map((i) => i.value);
+    if ($('mpLainChk').checked) dipilih.push('Lain-lain');
+    $('mpRingkas').textContent = dipilih.length ? dipilih.join(', ') : 'Pilih mata pelajaran';
+  }
+  document.querySelectorAll('.mp-pilih, #mpLainChk').forEach((c) => c.addEventListener('change', ringkasMp));
 </script>
 </body>
 </html>

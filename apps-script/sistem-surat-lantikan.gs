@@ -276,8 +276,8 @@ function satuHalaman(body) {
   }
   while (body.getNumChildren() > 1) {
     const akhir = body.getChild(body.getNumChildren() - 1);
-    if (akhir.getType() === DocumentApp.ElementType.PARAGRAPH && akhir.asParagraph().getText().trim() === '') body.removeChild(akhir);
-    else break;
+    if (akhir.getType() !== DocumentApp.ElementType.PARAGRAPH || akhir.asParagraph().getText().trim() !== '') break;
+    try { body.removeChild(akhir); } catch (e) { akhir.asParagraph().clear(); break; }
   }
 }
 
