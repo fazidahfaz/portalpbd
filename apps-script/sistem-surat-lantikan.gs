@@ -1,0 +1,251 @@
+// =====================================================================
+// SISTEM SURAT LANTIKAN & AKUAN TERIMA PBD 2027 - SMK LUNAS
+// Pasang dalam editor Apps Script yang dibuka dari sheet "SURAT LANTIKAN 2027".
+// Deploy: Deploy > New deployment (Web app), Execute as: Me, Who has access: Anyone.
+// =====================================================================
+
+const CONFIG = {
+  FOLDER_ID: '1kCC5ZyGBUTf5-5UWjYtkH0qqaRgeYiTi',   // folder "PDF SURAT LANTIKAN"
+  SHEET_NAME: 'DATA',
+  // ID Google Doc templat 4 halaman: hal 1-2 Pentaksir (surat + akuan), hal 3-4 Ketua Pentaksir (surat + akuan)
+  TEMPLAT_ID: '1UUWVebLVN7_rBaGWqRO1DYCpfIpbQvbYKvxMU2gW2kM',   // '2027 Nama Sahaja' (v6: nama bold, 6 tempat)
+  TAHUN: '2027',
+  RUJ: '[RUJ SURAT]',
+  TARIKH: '22 Januari 2027',
+  PERTENGAHAN: '29 Jun hingga 30 Julai 2027',
+  AKHIR_SESI: '12 Oktober hingga 6 November 2027',
+  AKHIR_REKOD: '12 Oktober hingga 20 November 2027'
+};
+
+// Susunan lajur dalam sheet
+const HEADERS = [
+  'ID', 'Masa', 'Jenis Lantikan', 'Nama', 'Mata Pelajaran',
+  'Status', 'Status Penerimaan', 'Status Akuan Terima', 'Tarikh Pengesahan',
+  'Fail Surat (PDF)', 'Fail Akuan (PDF)'
+];
+const LAJUR = { ID: 1, MASA: 2, JENIS: 3, NAMA: 4, MP: 5, STATUS: 6, PENERIMAAN: 7, AKUAN: 8, PENGESAHAN: 9, FAIL_SURAT: 10, FAIL_AKUAN: 11 };
+
+// Status yang dibenarkan
+const ST = {
+  BELUM_DIJANA: 'BELUM DIJANA',
+  SURAT_DIJANA: 'SURAT LANTIKAN DIJANA',
+  BELUM_JAWAB: 'BELUM MEMBERI JAWAPAN',
+  TIDAK_TERIMA: 'TIDAK TERIMA',
+  MENUNGGU: 'MENUNGGU AKUAN TERIMA',
+  SETUJU: 'SETUJU / DISAHKAN'
+};
+
+function doPost(e) {
+  try {
+    const p = e.parameter || {};
+    const tindakan = p.tindakan || 'hantar';
+    if (tindakan === 'hantar') return hantar(p);
+    if (tindakan === 'jawab') return jawab(p);
+    if (tindakan === 'sahkan') return sahkan(p);
+    if (tindakan === 'semak') return semak(p);
+    if (tindakan === 'senarai') return senarai();
+    return respon({ ok: false, mesej: 'Tindakan tidak dikenali.' });
+  } catch (err) {
+    return respon({ ok: false, mesej: 'Ralat pelayan: ' + err.message });
+  }
+}
+
+// ---------- Tindakan ----------
+
+// 1. Jana surat lantikan: simpan rekod + jana PDF surat
+function hantar(p) {
+  const nama = (p.nama || '').trim();
+  const jenis = p.jenis === 'Ketua Pentaksir' ? 'Ketua Pentaksir' : 'Pentaksir';
+  const mapel = parseMapel(p.mapel);
+  if (!nama || mapel.length === 0) {
+    return respon({ ok: false, mesej: 'Sila lengkapkan nama dan sekurang-kurangnya satu mata pelajaran.' });
+  }
+  const sh = getSheet();
+  const id = sh.getLastRow();                       // ID = nombor baris rekod
+  const masa = new Date();
+  sh.appendRow([id, masa, jenis, nama, mapel.join(', '), ST.SURAT_DIJANA, ST.BELUM_JAWAB, 'BELUM DIJANA', '', '', '']);
+  const barisId = sh.getLastRow();
+  sh.getRange(barisId, LAJUR.ID).setValue(barisId);
+
+  const urlSurat = janaFail('SURAT LANTIKAN - ' + nama + ' - ' + jenis + ' - 2027', jenis, 'surat', nama);
+  sh.getRange(barisId, LAJUR.FAIL_SURAT).setValue(urlSurat);
+
+  return respon({ ok: true, id: barisId, status: ST.SURAT_DIJANA, penerimaan: ST.BELUM_JAWAB, fail: urlSurat, mesej: 'Surat lantikan telah dijana.' });
+}
+
+// 2. Jawapan guru: YA atau TIDAK
+function jawab(p) {
+  const rekod = cariRekod(p.id);
+  if (!rekod) return respon({ ok: false, mesej: 'Rekod tidak dijumpai.' });
+  const jawapan = (p.jawapan || '').toUpperCase();
+
+  if (jawapan === 'TIDAK') {
+    rekod.sh.getRange(rekod.baris, LAJUR.STATUS).setValue(ST.TIDAK_TERIMA);
+    rekod.sh.getRange(rekod.baris, LAJUR.PENERIMAAN).setValue(ST.TIDAK_TERIMA);
+    rekod.sh.getRange(rekod.baris, LAJUR.AKUAN).setValue('TIDAK DIJANA');
+    return respon({ ok: true, status: ST.TIDAK_TERIMA, penerimaan: ST.TIDAK_TERIMA, mesej: 'Status dicatat: tidak menerima pelantikan. Surat akuan terima tidak dijana.' });
+  }
+  if (jawapan === 'YA') {
+    const urlAkuan = janaFail('AKUAN TERIMA - ' + rekod.nama + ' - ' + rekod.jenis + ' - 2027', rekod.jenis, 'akuan', rekod.nama);
+    rekod.sh.getRange(rekod.baris, LAJUR.STATUS).setValue(ST.MENUNGGU);
+    rekod.sh.getRange(rekod.baris, LAJUR.PENERIMAAN).setValue('YA, SAYA TERIMA');
+    rekod.sh.getRange(rekod.baris, LAJUR.AKUAN).setValue(ST.MENUNGGU);
+    rekod.sh.getRange(rekod.baris, LAJUR.FAIL_AKUAN).setValue(urlAkuan);
+    return respon({ ok: true, status: ST.MENUNGGU, penerimaan: 'YA, SAYA TERIMA', akuan: ST.MENUNGGU, fail: urlAkuan, mesej: 'Akuan terima dijana untuk semakan.' });
+  }
+  return respon({ ok: false, mesej: 'Jawapan tidak sah.' });
+}
+
+// 3. Pengesahan akhir: SETUJU
+function sahkan(p) {
+  const rekod = cariRekod(p.id);
+  if (!rekod) return respon({ ok: false, mesej: 'Rekod tidak dijumpai.' });
+  const sekarang = new Date();
+  const cap = Utilities.formatDate(sekarang, 'Asia/Kuala_Lumpur', 'dd/MM/yyyy HH:mm:ss');
+  rekod.sh.getRange(rekod.baris, LAJUR.PENERIMAAN).setValue('SETUJU');
+  rekod.sh.getRange(rekod.baris, LAJUR.AKUAN).setValue('AKUAN TERIMA DISAHKAN');
+  rekod.sh.getRange(rekod.baris, LAJUR.STATUS).setValue(ST.SETUJU);
+  rekod.sh.getRange(rekod.baris, LAJUR.PENGESAHAN).setValue(cap);
+  return respon({ ok: true, status: ST.SETUJU, penerimaan: 'SETUJU', akuan: 'AKUAN TERIMA DISAHKAN', pengesahan: cap, mesej: 'Penerimaan disahkan.' });
+}
+
+// 4. Semak status rekod (untuk muat semula halaman)
+function semak(p) {
+  const rekod = cariRekod(p.id);
+  if (!rekod) return respon({ ok: false, mesej: 'Rekod tidak dijumpai.' });
+  const v = rekod.sh.getRange(rekod.baris, 1, 1, HEADERS.length).getValues()[0];
+  return respon({
+    ok: true,
+    nama: v[LAJUR.NAMA - 1], jenis: v[LAJUR.JENIS - 1], mapel: v[LAJUR.MP - 1],
+    status: v[LAJUR.STATUS - 1], penerimaan: v[LAJUR.PENERIMAAN - 1],
+    akuan: v[LAJUR.AKUAN - 1], pengesahan: v[LAJUR.PENGESAHAN - 1]
+  });
+}
+
+// 5. Senarai semua rekod (untuk dashboard, rekod, laporan)
+function senarai() {
+  const sh = getSheet();
+  const last = sh.getLastRow();
+  if (last < 2) return respon({ ok: true, rekod: [] });
+  const data = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
+  const rekod = data.map((v) => ({
+    id: v[LAJUR.ID - 1], jenis: v[LAJUR.JENIS - 1], nama: v[LAJUR.NAMA - 1], mapel: v[LAJUR.MP - 1],
+    status: v[LAJUR.STATUS - 1], penerimaan: v[LAJUR.PENERIMAAN - 1], akuan: v[LAJUR.AKUAN - 1],
+    pengesahan: v[LAJUR.PENGESAHAN - 1], failSurat: v[LAJUR.FAIL_SURAT - 1], failAkuan: v[LAJUR.FAIL_AKUAN - 1]
+  }));
+  return respon({ ok: true, rekod: rekod });
+}
+
+// ---------- Sheet ----------
+
+function getSheet() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(CONFIG.SHEET_NAME);
+  if (!sh) {
+    sh = ss.insertSheet(CONFIG.SHEET_NAME);
+    sh.appendRow(HEADERS);
+    sh.getRange(1, 1, 1, HEADERS.length).setFontWeight('bold').setBackground('#0b1f4b').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+
+function cariRekod(id) {
+  const n = parseInt(id, 10);
+  if (!n || n < 2) return null;
+  const sh = getSheet();
+  if (n > sh.getLastRow()) return null;
+  const v = sh.getRange(n, 1, 1, HEADERS.length).getValues()[0];
+  return { sh: sh, baris: n, jenis: v[LAJUR.JENIS - 1], nama: v[LAJUR.NAMA - 1], mapel: v[LAJUR.MP - 1] };
+}
+
+function parseMapel(raw) {
+  if (Array.isArray(raw)) return raw.map((s) => String(s).trim()).filter(Boolean);
+  try {
+    const arr = JSON.parse(raw || '[]');
+    return arr.map((s) => String(s).trim()).filter(Boolean);
+  } catch (err) {
+    return String(raw || '').split(/[\n,]+/).map((s) => s.trim()).filter(Boolean);
+  }
+}
+
+// ---------- PDF ----------
+
+// Simpan elemen [dari, hingga) dalam dokumen. Apps Script tidak benarkan buang perenggan terakhir.
+function potong(body, dari, hingga) {
+  const n = body.getNumChildren();
+  if (hingga < n) {
+    for (let i = n - 2; i >= hingga; i--) body.removeChild(body.getChild(i));
+    const akhir = body.getChild(body.getNumChildren() - 1);
+    if (akhir.getType() === DocumentApp.ElementType.PARAGRAPH) akhir.asParagraph().clear();
+  }
+  for (let i = dari - 1; i >= 0; i--) body.removeChild(body.getChild(i));
+}
+
+function cariPerenggan(body, fungsi) {
+  for (let i = 0; i < body.getNumChildren(); i++) {
+    const el = body.getChild(i);
+    if (el.getType() === DocumentApp.ElementType.PARAGRAPH && fungsi(el.asParagraph().getText().trim())) return i;
+  }
+  return -1;
+}
+
+// Salin templat, gantikan placeholder, pilih bahagian (Pentaksir/Ketua, surat/akuan), eksport PDF.
+function janaFail(namaFail, jenis, bahagian, nama) {
+  const folder = DriveApp.getFolderById(CONFIG.FOLDER_ID);
+  const salinan = DriveApp.getFileById(CONFIG.TEMPLAT_ID).makeCopy(namaFail + ' (sementara)', folder);
+  const doc = DocumentApp.openById(salinan.getId());
+  const body = doc.getBody();
+
+  const ganti = { NAMA: nama, RUJ: CONFIG.RUJ, TARIKH: CONFIG.TARIKH, TAHUN: CONFIG.TAHUN,
+                  PERTENGAHAN: CONFIG.PERTENGAHAN, AKHIR_SESI: CONFIG.AKHIR_SESI, AKHIR_REKOD: CONFIG.AKHIR_REKOD };
+  Object.keys(ganti).forEach(k => body.replaceText('\\{\\{' + k + '\\}\\}', ganti[k]));
+
+  // 1. Pisahkan blok Pentaksir (hal 1-2) dan Ketua (hal 3-4) pada "Ruj. Kami" sebelum "PELANTIKAN SEBAGAI KETUA".
+  const kIdx = cariPerenggan(body, t => t.indexOf('PELANTIKAN SEBAGAI KETUA') === 0);
+  if (kIdx < 0) throw new Error('Templat tidak sah: tajuk Ketua Pentaksir tidak dijumpai.');
+  let rIdx = -1;
+  for (let i = kIdx - 1; i >= 0; i--) {
+    const el = body.getChild(i);
+    if (el.getType() === DocumentApp.ElementType.PARAGRAPH && el.asParagraph().getText().indexOf('Ruj. Kami') >= 0) { rIdx = i; break; }
+  }
+  if (rIdx < 0) throw new Error('Templat tidak sah: penanda blok Ketua tidak dijumpai.');
+  const n = body.getNumChildren();
+  if (jenis === 'Ketua Pentaksir') potong(body, rIdx, n);
+  else potong(body, 0, rIdx);
+
+  // 2. Dalam blok terpilih, pisahkan surat (atas) dan akuan (bawah) pada "Pengetua,".
+  const pIdx = cariPerenggan(body, t => t === 'Pengetua,');
+  if (pIdx < 0) throw new Error('Templat tidak sah: penanda akuan tidak dijumpai.');
+  // Ruj & Tarikh di hujung surat (sebelum "Pengetua,") ialah milik halaman akuan.
+  let rfIdx = -1;
+  for (let i = pIdx - 1; i >= 0; i--) {
+    const el = body.getChild(i);
+    if (el.getType() === DocumentApp.ElementType.PARAGRAPH && el.asParagraph().getText().indexOf('Ruj. Kami') >= 0) { rfIdx = i; break; }
+  }
+  if (rfIdx < 0) throw new Error('Templat tidak sah: penanda ruj akuan tidak dijumpai.');
+  if (bahagian === 'surat') {
+    // Buang baris kosong berlebihan supaya surat muat satu halaman A4.
+    let L = rfIdx - 1;
+    while (L > 0) {
+      const el = body.getChild(L);
+      if (el.getType() === DocumentApp.ElementType.PARAGRAPH && el.asParagraph().getText().trim() === '') L--;
+      else break;
+    }
+    potong(body, 0, L + 1);
+  } else {
+    potong(body, rfIdx, body.getNumChildren());
+  }
+
+  doc.saveAndClose();
+  const pdf = DriveApp.getFileById(doc.getId()).getAs(MimeType.PDF).setName(namaFail + '.pdf');
+  const fail = folder.createFile(pdf);
+  // PDF boleh dilihat oleh sesiapa yang ada pautan (diperlukan untuk pratonton di borang)
+  fail.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  DriveApp.getFileById(doc.getId()).setTrashed(true);
+  return fail.getUrl();
+}
+
+function respon(obj) {
+  return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
