@@ -453,11 +453,12 @@
     $('bahagian-surat').classList.toggle('hidden', !ada);
     $('bahagian-soalan').classList.toggle('hidden', !(ada && (s === 'SURAT LANTIKAN DIJANA' || s === 'BELUM MEMBERI JAWAPAN')));
     $('bahagian-tidak').classList.toggle('hidden', s !== 'TIDAK TERIMA');
-    $('bahagian-akuan').classList.toggle('hidden', !(s === 'MENUNGGU AKUAN TERIMA' || s === 'SETUJU / DISAHKAN'));
+    const adaAkuan = ada && !!keadaan.failAkuan && s !== 'TIDAK TERIMA';
+    $('bahagian-akuan').classList.toggle('hidden', !adaAkuan);
     $('bahagian-pengesahan').classList.toggle('hidden', s !== 'MENUNGGU AKUAN TERIMA');
     $('bahagian-tindakan').classList.toggle('hidden', s !== 'SETUJU / DISAHKAN');
     if (ada) $('bahagian-borang').classList.toggle('hidden', s !== 'BELUM DIJANA');
-    if (s === 'MENUNGGU AKUAN TERIMA' || s === 'SETUJU / DISAHKAN') paparAkuan();
+    if (adaAkuan) paparAkuan();
     if (ada) paparSurat();
     if (s === 'SETUJU / DISAHKAN') {
       $('mesej-sah').style.display = 'block';
