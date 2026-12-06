@@ -253,6 +253,7 @@ function janaFail(namaFail, jenis, bahagian, nama) {
   } else {
     potong(body, rfIdx, body.getNumChildren());
   }
+  satuHalaman(body);
 
   doc.saveAndClose();
   const pdf = DriveApp.getFileById(doc.getId()).getAs(MimeType.PDF).setName(namaFail + '.pdf');
@@ -261,6 +262,23 @@ function janaFail(namaFail, jenis, bahagian, nama) {
   fail.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
   DriveApp.getFileById(doc.getId()).setTrashed(true);
   return fail.getUrl();
+}
+
+// Pastikan setiap PDF satu halaman: buang page break dan baris kosong di hujung.
+function satuHalaman(body) {
+  for (let i = 0; i < body.getNumChildren(); i++) {
+    const el = body.getChild(i);
+    if (el.getType() !== DocumentApp.ElementType.PARAGRAPH) continue;
+    const p = el.asParagraph();
+    for (let j = p.getNumChildren() - 1; j >= 0; j--) {
+      if (p.getChild(j).getType() === DocumentApp.ElementType.PAGE_BREAK) p.removeChild(p.getChild(j));
+    }
+  }
+  while (body.getNumChildren() > 1) {
+    const akhir = body.getChild(body.getNumChildren() - 1);
+    if (akhir.getType() === DocumentApp.ElementType.PARAGRAPH && akhir.asParagraph().getText().trim() === '') body.removeChild(akhir);
+    else break;
+  }
 }
 
 function respon(obj) {
