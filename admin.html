@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rekod Penerimaan Lantikan PBD 2027 - SMK Lunas</title>
+<style>
+  body { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; }
+  header { background: #142b4d; color: #fff; padding: 16px 24px; }
+  header h1 { margin: 0; font-size: 20px; }
+  main { padding: 20px 24px; max-width: 1200px; margin: 0 auto; }
+  .stat { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kotak { background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+  .kotak b { display: block; font-size: 26px; }
+  .kotak span { font-size: 13px; color: #475569; }
+  .tapis { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
+  .tapis input, .tapis select { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
+  .btn { padding: 8px 14px; border: 0; border-radius: 8px; background: #142b4d; color: #fff; cursor: pointer; font-size: 14px; }
+  .btn.kedua { background: #0891b2; }
+  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; font-size: 14px; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
+  th { background: #e2e8f0; }
+  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #e2e8f0; }
+  .tag.hijau { background: #dcfce7; color: #166534; }
+  .tag.merah { background: #fee2e2; color: #991b1b; }
+  .tag.kuning { background: #fef9c3; color: #854d0e; }
+  .tag.biru { background: #dbeafe; color: #1e40af; }
+  a { color: #0369a1; }
+  .mesej { margin: 10px 0; color: #991b1b; }
+  @media print { .tapis, .btn, header .btn { display: none; } body { background: #fff; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>Rekod Penerimaan Lantikan PBD 2027 - SMK Lunas</h1>
+</header>
+<main>
+  <div class="stat">
+    <div class="kotak"><b id="s-jumlah">-</b><span>Jumlah dilantik</span></div>
+    <div class="kotak"><b id="s-belum">-</b><span>Belum menjawab</span></div>
+    <div class="kotak"><b id="s-menunggu">-</b><span>Menunggu akuan</span></div>
+    <div class="kotak"><b id="s-terima">-</b><span>Sudah terima</span></div>
+    <div class="kotak"><b id="s-tolak">-</b><span>Tidak terima</span></div>
+  </div>
+
+  <div class="tapis">
+    <input type="search" id="cari" placeholder="Cari nama guru">
+    <select id="tapisJenis">
+      <option value="">Semua jawatan</option>
+      <option value="Pentaksir">Pentaksir</option>
+      <option value="Ketua Pentaksir">Ketua Pentaksir</option>
+    </select>
+    <select id="tapisStatus">
+      <option value="">Semua status</option>
+      <option value="BELUM MENJAWAB">Belum menjawab</option>
+      <option value="MENUNGGU AKUAN">Menunggu akuan</option>
+      <option value="SUDAH TERIMA">Sudah terima</option>
+      <option value="TIDAK TERIMA">Tidak terima</option>
+    </select>
+    <button class="btn" id="btnMuat">Muat semula</button>
+    <button class="btn kedua" id="btnExcel">Muat turun Excel (CSV)</button>
+    <button class="btn" id="btnCetak">Cetak</button>
+  </div>
+  <div class="mesej" id="mesej"></div>
+
+  <table>
+    <thead>
+      <tr><th>Bil</th><th>Nama Guru</th><th>Jawatan</th><th>Mata Pelajaran</th><th>Status</th><th>Tarikh Terima</th><th>Surat</th><th>Akuan</th></tr>
+    </thead>
+    <tbody id="jadual"></tbody>
+  </table>
+</main>
+
+<script>
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwmnJupoNqFiHbDq2rztml3VMWd0GQnYNgmzQkSdk-XLq08Y9-nu_ODSFfH77jgE0WjfA/exec';
+  let semua = [];
+
+  const $ = (id) => document.getElementById(id);
+  const esc = (t) => String(t ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  function kelasStatus(s) {
+    if (s === 'SUDAH TERIMA') return 'hijau';
+    if (s === 'TIDAK TERIMA') return 'merah';
+    if (s === 'MENUNGGU AKUAN') return 'kuning';
+    return 'biru';
+  }
+
+  function pautan(url, label) {
+    return url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener">' + label + '</a>' : '-';
+  }
+
+  async function muatData() {
+    $('mesej').textContent = 'Memuatkan...';
+    try {
+      const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: new URLSearchParams({ tindakan: 'senarai' }) });
+      const hasil = await res.json();
+      if (!hasil.ok) throw new Error(hasil.mesej || 'Ralat pelayan');
+      semua = hasil.rekod || [];
+      $('mesej').textContent = '';
+      kemaskiniStatistik();
+      papar();
+    } catch (err) {
+      $('mesej').textContent = 'Tidak dapat memuatkan rekod: ' + err.message;
+    }
+  }
+
+  function kemaskiniStatistik() {
+    const kira = (s) => semua.filter((r) => r.status === s).length;
+    $('s-jumlah').textContent = semua.length;
+    $('s-belum').textContent = kira('BELUM MENJAWAB');
+    $('s-menunggu').textContent = kira('MENUNGGU AKUAN');
+    $('s-terima').textContent = kira('SUDAH TERIMA');
+    $('s-tolak').textContent = kira('TIDAK TERIMA');
+  }
+
+  function senaraiTapis() {
+    const q = $('cari').value.trim().toLowerCase();
+    const jenis = $('tapisJenis').value;
+    const status = $('tapisStatus').value;
+    return semua.filter((r) =>
+      (!q || String(r.nama).toLowerCase().includes(q)) &&
+      (!jenis || r.jenis === jenis) &&
+      (!status || r.status === status)
+    );
+  }
+
+  function papar() {
+    const senarai = senaraiTapis();
+    $('jadual').innerHTML = senarai.map((r, i) =>
+      '<tr>'
+      + '<td>' + (i + 1) + '</td>'
+      + '<td>' + esc(r.nama) + '</td>'
+      + '<td>' + esc(r.jenis) + '</td>'
+      + '<td>' + esc(r.mapel) + '</td>'
+      + '<td><span class="tag ' + kelasStatus(r.status) + '">' + esc(r.status) + '</span></td>'
+      + '<td>' + esc(r.pengesahan || '-') + '</td>'
+      + '<td>' + pautan(r.failSurat, 'Surat') + '</td>'
+      + '<td>' + pautan(r.failAkuan, 'Akuan') + '</td>'
+      + '</tr>'
+    ).join('') || '<tr><td colspan="8">Tiada rekod.</td></tr>';
+  }
+
+  function eksportCsv() {
+    const baris = [['Bil', 'Nama Guru', 'Jawatan', 'Mata Pelajaran', 'Status', 'Tarikh Terima']];
+    senaraiTapis().forEach((r, i) => baris.push([i + 1, r.nama, r.jenis, r.mapel, r.status, r.pengesahan || '']));
+    const csv = baris.map((b) => b.map((c) => '"' + String(c ?? '').replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    const blob = new Blob(['﻿' + csv], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Rekod Penerimaan Lantikan PBD 2027.csv';
+    a.click();
+  }
+
+  $('cari').addEventListener('input', papar);
+  $('tapisJenis').addEventListener('change', papar);
+  $('tapisStatus').addEventListener('change', papar);
+  $('btnMuat').addEventListener('click', muatData);
+  $('btnExcel').addEventListener('click', eksportCsv);
+  $('btnCetak').addEventListener('click', () => window.print());
+  muatData();
+</script>
+</body>
+</html>

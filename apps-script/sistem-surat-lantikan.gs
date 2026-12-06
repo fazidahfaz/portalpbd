@@ -28,12 +28,22 @@ const LAJUR = { ID: 1, MASA: 2, JENIS: 3, NAMA: 4, MP: 5, STATUS: 6, PENERIMAAN:
 // Status yang dibenarkan
 const ST = {
   BELUM_DIJANA: 'BELUM DIJANA',
-  SURAT_DIJANA: 'SURAT LANTIKAN DIJANA',
-  BELUM_JAWAB: 'BELUM MEMBERI JAWAPAN',
+  BELUM_JAWAB: 'BELUM MENJAWAB',
   TIDAK_TERIMA: 'TIDAK TERIMA',
-  MENUNGGU: 'MENUNGGU AKUAN TERIMA',
-  SETUJU: 'SETUJU / DISAHKAN'
+  MENUNGGU: 'MENUNGGU AKUAN',
+  SETUJU: 'SUDAH TERIMA'
 };
+
+// Tukar nama status lama (rekod sebelum tukaran) kepada nama baharu
+function normStatus(t) {
+  const peta = {
+    'SURAT LANTIKAN DIJANA': ST.BELUM_JAWAB,
+    'BELUM MEMBERI JAWAPAN': ST.BELUM_JAWAB,
+    'MENUNGGU AKUAN TERIMA': ST.MENUNGGU,
+    'SETUJU / DISAHKAN': ST.SETUJU
+  };
+  return peta[t] || t;
+}
 
 function doPost(e) {
   try {
@@ -63,14 +73,14 @@ function hantar(p) {
   const sh = getSheet();
   const id = sh.getLastRow();                       // ID = nombor baris rekod
   const masa = new Date();
-  sh.appendRow([id, masa, jenis, nama, mapel.join(', '), ST.SURAT_DIJANA, ST.BELUM_JAWAB, 'BELUM DIJANA', '', '', '']);
+  sh.appendRow([id, masa, jenis, nama, mapel.join(', '), ST.BELUM_JAWAB, ST.BELUM_JAWAB, 'BELUM DIJANA', '', '', '']);
   const barisId = sh.getLastRow();
   sh.getRange(barisId, LAJUR.ID).setValue(barisId);
 
   const urlSurat = janaFail('SURAT LANTIKAN - ' + nama + ' - ' + jenis + ' - 2027', jenis, 'surat', nama);
   sh.getRange(barisId, LAJUR.FAIL_SURAT).setValue(urlSurat);
   // Akuan dijana selepas guru menekan YA (lihat jawab)
-  return respon({ ok: true, id: barisId, status: ST.SURAT_DIJANA, penerimaan: ST.BELUM_JAWAB, fail: urlSurat, failAkuan: '', mesej: 'Surat lantikan telah dijana.' });
+  return respon({ ok: true, id: barisId, status: ST.BELUM_JAWAB, penerimaan: ST.BELUM_JAWAB, fail: urlSurat, failAkuan: '', mesej: 'Surat lantikan telah dijana.' });
 }
 
 // 2. Jawapan guru: YA atau TIDAK
@@ -123,7 +133,7 @@ function semak(p) {
   return respon({
     ok: true,
     nama: v[LAJUR.NAMA - 1], jenis: v[LAJUR.JENIS - 1], mapel: v[LAJUR.MP - 1],
-    status: v[LAJUR.STATUS - 1], penerimaan: v[LAJUR.PENERIMAAN - 1],
+    status: normStatus(v[LAJUR.STATUS - 1]), penerimaan: normStatus(v[LAJUR.PENERIMAAN - 1]),
     akuan: v[LAJUR.AKUAN - 1], pengesahan: v[LAJUR.PENGESAHAN - 1],
     failSurat: v[LAJUR.FAIL_SURAT - 1], failAkuan: v[LAJUR.FAIL_AKUAN - 1]
   });
@@ -137,7 +147,7 @@ function senarai() {
   const data = sh.getRange(2, 1, last - 1, HEADERS.length).getValues();
   const rekod = data.map((v) => ({
     id: v[LAJUR.ID - 1], jenis: v[LAJUR.JENIS - 1], nama: v[LAJUR.NAMA - 1], mapel: v[LAJUR.MP - 1],
-    status: v[LAJUR.STATUS - 1], penerimaan: v[LAJUR.PENERIMAAN - 1], akuan: v[LAJUR.AKUAN - 1],
+    status: normStatus(v[LAJUR.STATUS - 1]), penerimaan: normStatus(v[LAJUR.PENERIMAAN - 1]), akuan: v[LAJUR.AKUAN - 1],
     pengesahan: v[LAJUR.PENGESAHAN - 1], failSurat: v[LAJUR.FAIL_SURAT - 1], failAkuan: v[LAJUR.FAIL_AKUAN - 1]
   }));
   return respon({ ok: true, rekod: rekod });

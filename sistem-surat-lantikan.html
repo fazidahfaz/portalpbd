@@ -339,7 +339,7 @@
     akhirRekod: '[TARIKH MULA] hingga [TARIKH AKHIR]',
     pengetua: 'HALIFAH BINTI KASIM'
   };
-  const STATUS = ['BELUM DIJANA', 'SURAT LANTIKAN DIJANA', 'BELUM MEMBERI JAWAPAN', 'TIDAK TERIMA', 'MENUNGGU AKUAN TERIMA', 'SETUJU / DISAHKAN'];
+  const STATUS = ['BELUM DIJANA', 'BELUM MENJAWAB', 'TIDAK TERIMA', 'MENUNGGU AKUAN', 'SUDAH TERIMA'];
   const KUNCI = 'sistemSurat2027';
 
   const $ = (id) => document.getElementById(id);
@@ -369,7 +369,7 @@
     const aktif = keadaan.status;
     const senarai = STATUS.map((s) => {
       let kelas = 'st';
-      if (s === aktif) kelas += aktif === 'TIDAK TERIMA' ? ' tolak' : (aktif === 'SETUJU / DISAHKAN' ? ' lulus' : ' aktif');
+      if (s === aktif) kelas += aktif === 'TIDAK TERIMA' ? ' tolak' : (aktif === 'SUDAH TERIMA' ? ' lulus' : ' aktif');
       return `<span class="${kelas}">${s}</span>`;
     }).join('');
     $('senaraiStatus').innerHTML = senarai;
@@ -451,16 +451,16 @@
     const ada = !!keadaan.id;
     $('bahagian-status').classList.toggle('hidden', !ada);
     $('bahagian-surat').classList.toggle('hidden', !ada);
-    $('bahagian-soalan').classList.toggle('hidden', !(ada && (s === 'SURAT LANTIKAN DIJANA' || s === 'BELUM MEMBERI JAWAPAN')));
+    $('bahagian-soalan').classList.toggle('hidden', !(ada && (s === 'BELUM MENJAWAB')));
     $('bahagian-tidak').classList.toggle('hidden', s !== 'TIDAK TERIMA');
-    const adaAkuan = ada && (s === 'MENUNGGU AKUAN TERIMA' || s === 'SETUJU / DISAHKAN') && !!keadaan.failAkuan;
+    const adaAkuan = ada && (s === 'MENUNGGU AKUAN' || s === 'SUDAH TERIMA') && !!keadaan.failAkuan;
     $('bahagian-akuan').classList.toggle('hidden', !adaAkuan);
-    $('bahagian-pengesahan').classList.toggle('hidden', s !== 'MENUNGGU AKUAN TERIMA');
-    $('bahagian-tindakan').classList.toggle('hidden', s !== 'SETUJU / DISAHKAN');
+    $('bahagian-pengesahan').classList.toggle('hidden', s !== 'MENUNGGU AKUAN');
+    $('bahagian-tindakan').classList.toggle('hidden', s !== 'SUDAH TERIMA');
     if (ada) $('bahagian-borang').classList.toggle('hidden', s !== 'BELUM DIJANA');
     if (adaAkuan) paparAkuan();
     if (ada) paparSurat();
-    if (s === 'SETUJU / DISAHKAN') {
+    if (s === 'SUDAH TERIMA') {
       $('mesej-sah').style.display = 'block';
       $('mesej-sah').textContent = 'AKUAN TERIMA DISAHKAN pada ' + keadaan.pengesahan;
     }
