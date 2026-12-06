@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PORTAL PBD SMK LUNAS 2026</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo" id="logo"><span>LOGO</span></div>
+      <div class="titles">
+        <h1 id="tajuk">PORTAL PBD SMK LUNAS</h1>
+        <p id="subtajuk">PENGURUSAN PENTAKSIRAN BILIK DARJAH 2026</p>
+      </div>
+    </div>
+    <nav class="topnav" aria-label="Menu utama">
+      <a href="#dashboard">Dashboard</a>
+      <a href="#pengisian">Pengisian PBD</a>
+      <a href="#info">Info PBD</a>
+      <a href="#analisis">Analisis PBD</a>
+    </nav>
+  </header>
+
+  <main>
+
+    <!-- 1. DASHBOARD -->
+    <section id="dashboard" class="section">
+      <div class="section-head">
+        <h2>Dashboard</h2>
+        <span id="sumber-data" class="badge">Memuatkan...</span>
+      </div>
+
+      <div id="demo-banner" class="demo-banner" hidden>
+        DATA DEMO. Nombor di bawah ialah contoh, bukan data sebenar. Isi CONFIG.dataApi dalam config.js untuk data sebenar.
+      </div>
+
+      <div class="stats">
+        <div class="card stat">
+          <span class="stat-ikon">🎓</span>
+          <div><p class="stat-label">Jumlah Murid</p><p class="stat-val" id="st-murid">-</p></div>
+        </div>
+        <div class="card stat">
+          <span class="stat-ikon">🏫</span>
+          <div><p class="stat-label">Jumlah Kelas</p><p class="stat-val" id="st-kelas">-</p></div>
+        </div>
+        <div class="card stat">
+          <span class="stat-ikon">👩‍🏫</span>
+          <div><p class="stat-label">Jumlah Guru</p><p class="stat-val" id="st-guru">-</p></div>
+        </div>
+        <div class="card stat">
+          <span class="stat-ikon">📊</span>
+          <div><p class="stat-label">Peratus Pengisian</p><p class="stat-val" id="st-peratus">-</p></div>
+        </div>
+      </div>
+
+      <div class="status-row">
+        <div class="card">
+          <h3>Status Pengisian PBD (mengikut kelas)</h3>
+          <p>Lengkap: <strong id="st-lengkap">-</strong> kelas &nbsp;|&nbsp; Belum lengkap: <strong id="st-belum">-</strong> kelas</p>
+          <div class="progress" role="progressbar" aria-label="Peratus pengisian">
+            <div id="progress-bar"></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Nisbah Lengkap / Belum Lengkap</h3>
+          <div class="chart-box"><canvas id="chart-status"></canvas></div>
+        </div>
+      </div>
+
+      <div class="charts">
+        <div class="card">
+          <h3>Analisis Pencapaian TP1 hingga TP6</h3>
+          <div class="chart-box"><canvas id="chart-tp"></canvas></div>
+        </div>
+        <div class="card">
+          <h3>Mengikut Tingkatan (peratus pengisian)</h3>
+          <div class="chart-box"><canvas id="chart-tingkatan"></canvas></div>
+        </div>
+        <div class="card wide">
+          <h3>Mengikut Mata Pelajaran (peratus pengisian)</h3>
+          <div class="chart-box"><canvas id="chart-mata"></canvas></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MENU UTAMA -->
+    <section id="menu" class="section">
+      <div class="section-head"><h2>Menu Utama</h2></div>
+      <div class="menu-grid">
+        <a class="menu-card" href="#dashboard">
+          <span class="ikon">📊</span>
+          <strong>DASHBOARD</strong>
+          <span class="ket">Ringkasan pengisian dan statistik</span>
+        </a>
+        <a class="menu-card" href="#pengisian">
+          <span class="ikon">✏️</span>
+          <strong>PENGISIAN PBD</strong>
+          <span class="ket">Sistem pengisian PBD sedia ada</span>
+        </a>
+        <a class="menu-card" href="#info">
+          <span class="ikon">📁</span>
+          <strong>INFO PBD</strong>
+          <span class="ket">Pengurusan, penjaminan mutu dan pelaporan</span>
+        </a>
+        <a class="menu-card" href="#analisis">
+          <span class="ikon">📈</span>
+          <strong>ANALISIS PBD</strong>
+          <span class="ket">Analisis dan laporan keseluruhan</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- 2. PENGISIAN PBD -->
+    <section id="pengisian" class="section">
+      <div class="section-head"><h2>Pengisian PBD</h2></div>
+      <div class="card pengisian-card">
+        <span class="stat-ikon big">✏️</span>
+        <h3>Sistem Pengisian PBD</h3>
+        <p>Menghubungkan anda kepada sistem pengisian PBD sedia ada. Data dan Apps Script tidak diubah.</p>
+        <a id="btn-sistem" class="btn btn-aksen btn-besar" href="#">BUKA SISTEM</a>
+      </div>
+    </section>
+
+    <!-- 3. INFO PBD -->
+    <section id="info" class="section">
+      <div class="section-head"><h2>Info PBD</h2></div>
+      <div id="info-kategori" class="kategori-grid"></div>
+    </section>
+
+    <!-- 4. ANALISIS PBD -->
+    <section id="analisis" class="section">
+      <div class="section-head"><h2>Analisis PBD</h2></div>
+
+      <div id="analisis-pautan" class="link-grid"></div>
+
+      <div class="card">
+        <h3>Senarai Kelas Belum Lengkap</h3>
+        <div class="table-wrap">
+          <table id="senarai-belum">
+            <thead>
+              <tr><th>Kelas</th><th>Guru</th><th>TP belum lengkap</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p id="footer-text">SMK LUNAS | PORTAL PBD 2026</p>
+  </footer>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
