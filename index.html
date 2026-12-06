@@ -27,7 +27,8 @@
     </div>
     <nav class="tabs" aria-label="Menu utama">
       <div class="tabs-inner">
-        <a href="#dashboard" class="tab is-active">Dashboard</a>
+        <a href="#utama" class="tab is-active">Utama</a>
+        <a href="#dashboard" class="tab">Dashboard</a>
         <a href="#pengisian" class="tab">Pengisian PBD</a>
         <a href="#info" class="tab">Info PBD</a>
         <a href="#analisis" class="tab">Analisis PBD</a>
@@ -45,6 +46,65 @@
   </div>
 
   <main>
+
+    <!-- 0. UTAMA: pengenalan, TP, buku panduan, info penting -->
+    <section id="utama" class="section">
+
+      <div class="welcome">
+        <span class="welcome-tag">SESI PERSEKOLAHAN 2026</span>
+        <h2>SELAMAT DATANG KE <span>PORTAL PBD SMK LUNAS</span></h2>
+        <p>Pusat sehenti digital bagi pengurusan Pentaksiran Bilik Darjah (PBD), panduan pelaksanaan pertimbangan profesional, instrumen penjaminan mutu, dan pengisian skor holistik murid SMK Lunas.</p>
+        <div class="welcome-actions">
+          <a class="btn btn-aksen btn-besar" href="#pengisian">✏️ Masuk Pengisian PBD</a>
+          <a class="btn btn-ghost-terang btn-besar" href="#" id="btn-buku-panduan-utama" target="_blank" rel="noopener noreferrer">📘 Buku Panduan</a>
+          <a class="btn btn-ghost-terang btn-besar" href="#analisis">📈 Dashboard Analisis</a>
+        </div>
+      </div>
+
+      <div class="card utama-blok">
+        <span class="chip">Konsep &amp; Garis Panduan KPM</span>
+        <h3 class="blok-tajuk">PENGENALAN PENTAKSIRAN BILIK DARJAH (PBD)</h3>
+        <p class="blok-teks">Pentaksiran Bilik Darjah (PBD) merupakan proses berterusan dalam sesi pengajaran dan pembelajaran (PdP) untuk mendapatkan maklumat tentang perkembangan, kemajuan, kebolehan dan pencapaian murid secara holistik. PBD mengekalkan fokus kepada perkembangan individu tanpa berasaskan peperiksaan semata-mata.</p>
+        <div class="ciri-grid">
+          <div class="ciri"><span class="ciri-ikon">🔄</span><strong>Formatif &amp; Berterusan</strong><p>Dilaksanakan seiring proses PdP untuk mengenal pasti tahap kefahaman murid serta merancang langkah intervensi segera.</p></div>
+          <div class="ciri"><span class="ciri-ikon">🧑‍🏫</span><strong>Pertimbangan Profesional</strong><p>Guru menggunakan kepakaran, etika integriti dan bukti kerja murid melalui lisan, bertulis serta pemerhatian.</p></div>
+          <div class="ciri"><span class="ciri-ikon">🛡️</span><strong>Penjaminan Mutu (4P)</strong><p>Pementoran, Pengesanan, Pemantauan dan Penyelarasan bagi memastikan skor adil, sah dan boleh dipercayai.</p></div>
+        </div>
+      </div>
+
+      <div class="card utama-blok">
+        <span class="chip">Tahap Penguasaan</span>
+        <h3 class="blok-tajuk">TAHAP PENGUASAAN MURID (TP1 HINGGA TP6)</h3>
+        <div class="tp-grid">
+          <div class="tp-card" style="--c:#e11d48"><span class="tp-no">TP 1</span><strong>Tahu</strong><p>Mengingat kembali pengetahuan asas.</p></div>
+          <div class="tp-card" style="--c:#f97316"><span class="tp-no">TP 2</span><strong>Tahu &amp; Faham</strong><p>Menjelaskan kefahaman perkara dipelajari.</p></div>
+          <div class="tp-card" style="--c:#f59e0b"><span class="tp-no">TP 3</span><strong>Boleh Buat</strong><p>Melaksana kemahiran (tahap minimum).</p></div>
+          <div class="tp-card" style="--c:#0ea5e9"><span class="tp-no">TP 4</span><strong>Beradab</strong><p>Melaksana kemahiran secara bersistematik.</p></div>
+          <div class="tp-card" style="--c:#10b981"><span class="tp-no">TP 5</span><strong>Terpuji</strong><p>Mengaplikasi situasi baharu secara tekal.</p></div>
+          <div class="tp-card" style="--c:#0d9488"><span class="tp-no">TP 6</span><strong>Mithali</strong><p>Kreatif, inovatif dan boleh dicontohi.</p></div>
+        </div>
+      </div>
+
+      <div class="card panduan-blok" id="section-panduan">
+        <div>
+          <span class="chip">Rujukan Rasmi Sekolah</span>
+          <h3 class="blok-tajuk">BUKU PANDUAN PELAKSANAAN PBD SMK LUNAS</h3>
+          <p class="blok-teks">Buku panduan digital rasmi yang mengandungi prosedur operasi standard (SOP), garis panduan pertimbangan profesional, rubrik pentaksiran dan panduan pelaporan IDME.</p>
+        </div>
+        <a class="btn btn-aksen btn-besar" href="#" id="btn-buku-panduan" target="_blank" rel="noopener noreferrer">📘 BUKA BUKU PANDUAN</a>
+      </div>
+
+      <div class="card utama-blok">
+        <span class="chip">Pemberitahuan &amp; Peringatan</span>
+        <h3 class="blok-tajuk">INFO-INFO PENTING PBD 2026</h3>
+        <div class="info-penting-grid">
+          <div class="info-item" style="--c:#0e9fc4"><strong>Takwim Kunci Masuk IDME</strong><p>Guru mata pelajaran diingatkan untuk melengkapkan tahap penguasaan murid dalam modul IDME mengikut fasa yang ditetapkan oleh Kementerian Pendidikan Malaysia.</p></div>
+          <div class="info-item" style="--c:#d97706"><strong>Pelaksanaan Penjaminan Mutu (4P)</strong><p>Aktiviti Pementoran, Pengesanan, Pemantauan dan Penyelarasan dijalankan secara berkala oleh pentadbir dan Ketua Panitia bagi memastikan keadilan penilaian.</p></div>
+          <div class="info-item" style="--c:#16a34a"><strong>Evidens &amp; Bukti Pentaksiran</strong><p>Perekodan pentaksiran hendaklah disokong dengan evidens yang relevan hasil daripada pemerhatian, lisan atau penulisan sepanjang sesi pembelajaran.</p></div>
+        </div>
+      </div>
+
+    </section>
 
     <!-- 1. DASHBOARD -->
     <section id="dashboard" class="section">

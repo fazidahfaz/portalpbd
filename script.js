@@ -90,6 +90,8 @@
 
   function renderPengisian() {
     setPautan($('btn-sistem'), CONFIG.pengisian.bukaSistem, 'Buka Sistem Pengisian PBD');
+    setPautan($('btn-buku-panduan'), CONFIG.bukuPanduan, 'Buka Buku Panduan PBD');
+    setPautan($('btn-buku-panduan-utama'), CONFIG.bukuPanduan, 'Buka Buku Panduan PBD');
   }
 
   /* ---------- Info PBD ---------- */

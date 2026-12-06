@@ -374,6 +374,86 @@ th {
 }
 tbody tr:hover td { background: #f8fbff; }
 
+/* ---------- UTAMA: SAMBUTAN & BLOK INFORMASI ---------- */
+.welcome {
+  background: linear-gradient(135deg, #0b1f4b 0%, #123473 60%, #0b6f8f 100%);
+  color: #fff;
+  border-radius: 18px;
+  padding: 36px 32px;
+  margin-bottom: 18px;
+  box-shadow: var(--shadow);
+}
+.welcome-tag {
+  display: inline-block;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  color: var(--cyan);
+  border: 1px solid rgba(34, 195, 230, 0.5);
+  background: rgba(34, 195, 230, 0.12);
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+.welcome h2 { font-size: clamp(24px, 4vw, 38px); font-weight: 800; margin: 14px 0 8px; line-height: 1.2; }
+.welcome h2 span { color: var(--cyan); }
+.welcome p { color: #d6e6ff; max-width: 680px; font-size: 15px; }
+.welcome-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+.btn-ghost-terang {
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #fff;
+}
+.btn-ghost-terang:hover { background: rgba(255, 255, 255, 0.2); }
+
+.utama-blok { margin-bottom: 16px; padding: 24px; }
+.blok-tajuk { font-size: 18px; font-weight: 800; color: var(--navy); margin: 10px 0 8px; }
+.blok-teks { font-size: 14px; color: #475569; max-width: 780px; }
+.ciri-grid, .info-penting-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+.ciri, .info-item {
+  background: #f8fafc;
+  border: 1px solid var(--sempadan);
+  border-radius: 12px;
+  padding: 16px;
+}
+.ciri strong, .info-item strong { display: block; font-size: 14px; color: var(--navy); margin-top: 6px; }
+.ciri p, .info-item p { font-size: 13px; color: #475569; margin-top: 4px; }
+.ciri-ikon { font-size: 22px; }
+.info-item { border-left: 4px solid var(--c, var(--cyan)); }
+
+.tp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+.tp-card {
+  background: #fff;
+  border: 1px solid var(--sempadan);
+  border-top: 4px solid var(--c, var(--cyan));
+  border-radius: 12px;
+  padding: 14px;
+}
+.tp-no { display: block; font-size: 12px; font-weight: 800; color: var(--c, var(--cyan)); letter-spacing: 0.5px; }
+.tp-card strong { display: block; font-size: 14px; color: var(--teks); margin-top: 2px; }
+.tp-card p { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+
+.panduan-blok {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 24px;
+  margin-bottom: 16px;
+}
+.panduan-blok .blok-teks { margin-bottom: 0; }
+.panduan-blok .btn-besar { flex: 0 0 auto; }
+
 /* ---------- INFO: RINGKASAN, CARIAN, TAPISAN ---------- */
 .info-ringkasan {
   display: grid;

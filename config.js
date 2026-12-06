@@ -22,6 +22,9 @@ const CONFIG = {
     bukaSistem: '',
   },
 
+  // Buku Panduan Pelaksanaan PBD (Canva rasmi)
+  bukuPanduan: 'https://smkl.my.canva.site/pbd-smkl/panduan-pelaksanaan-pbd',
+
   // Pautan menu Analisis PBD
   analisis: {
     keseluruhan: '',
@@ -59,7 +62,7 @@ const CONFIG = {
         { no: '07', nama: 'Jadual Pelaporan dalam IDME', ikon: '📅', lihat: '', muatTurun: '' },
         { no: '08', nama: 'Kehadiran', ikon: '🧾', lihat: '', muatTurun: null },
         { no: '09', nama: 'Laporan', ikon: '📊', lihat: '', muatTurun: '' },
-        { no: '10', nama: 'Panduan Pengurusan PBD', ikon: '📘', lihat: '', muatTurun: '' },
+        { no: '10', nama: 'Panduan Pengurusan PBD', ikon: '📘', lihat: 'https://smkl.my.canva.site/pbd-smkl/panduan-pelaksanaan-pbd', muatTurun: null },
       ],
     },
   ],
