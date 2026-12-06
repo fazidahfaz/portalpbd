@@ -343,7 +343,7 @@
   const KUNCI = 'sistemSurat2027';
 
   const $ = (id) => document.getElementById(id);
-  let keadaan = { id: null, nama: '', jenis: '', mapel: [], status: 'BELUM DIJANA', penerimaan: '', akuan: '', pengesahan: '' };
+  let keadaan = { id: null, nama: '', jenis: '', mapel: [], status: 'BELUM DIJANA', penerimaan: '', akuan: '', pengesahan: '', failSurat: '', failAkuan: '' };
   let senaraiMp = [];
 
   function esc(t) { return (t || '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c])); }
@@ -424,13 +424,25 @@
 </div>`;
   }
 
+  // Pratonton PDF dari Drive (iframe) dengan pautan buka
+  function pdfPratonton(url, label) {
+    if (!url) return '<p class="mesej info" style="display:block">' + label + ' belum tersedia.</p>';
+    const id = (url.match(/[-\w]{25,}/) || [])[0];
+    if (!id) return '<a href="' + esc(url) + '" target="_blank" rel="noopener">Buka ' + label + '</a>';
+    return '<iframe src="https://drive.google.com/file/d/' + id + '/preview" style="width:100%;height:560px;border:1px solid #cbd5e1;border-radius:12px"></iframe>'
+      + '<p style="margin:8px 0 0"><a href="' + esc(url) + '" target="_blank" rel="noopener">Buka ' + label + ' dalam tab baharu</a></p>';
+  }
   function paparSurat() {
-    $('pratonton-surat').innerHTML = bina(keadaan.jenis, keadaan.nama, keadaan.mapel, false);
+    $('pratonton-surat').innerHTML = pdfPratonton(keadaan.failSurat, 'surat lantikan');
     $('bahagian-surat').classList.remove('hidden');
   }
   function paparAkuan() {
-    $('pratonton-akuan').innerHTML = bina(keadaan.jenis, keadaan.nama, keadaan.mapel, true);
+    $('pratonton-akuan').innerHTML = pdfPratonton(keadaan.failAkuan, 'akuan terima');
     $('bahagian-akuan').classList.remove('hidden');
+  }
+  function bukaPdf(url) {
+    if (!url) return papar('ralat', 'PDF belum tersedia.');
+    window.open(url, '_blank', 'noopener');
   }
 
   // Sembunyi/tunjuk bahagian ikut peringkat semasa
@@ -480,7 +492,7 @@
     try {
       const hasil = await hantarPelayan({ tindakan: 'hantar', nama, jenis, mapel: JSON.stringify(senaraiMp) });
       if (!hasil.ok) return papar('ralat', hasil.mesej || 'Berlaku ralat.');
-      keadaan = { id: hasil.id, nama, jenis, mapel: [...senaraiMp], status: hasil.status, penerimaan: hasil.penerimaan, akuan: '', pengesahan: '' };
+      keadaan = { id: hasil.id, nama, jenis, mapel: [...senaraiMp], status: hasil.status, penerimaan: hasil.penerimaan, akuan: '', pengesahan: '', failSurat: hasil.fail || '', failAkuan: hasil.failAkuan || '' };
       simpan();
       papar('ok', hasil.mesej);
       aturPaparan();
@@ -502,7 +514,8 @@
       if (!hasil.ok) return papar('ralat', hasil.mesej || 'Berlaku ralat.');
       keadaan.status = hasil.status;
       keadaan.penerimaan = hasil.penerimaan;
-      keadaan.akuan = hasil.akuan || (jawapan === 'TIDAK' ? 'TIDAK DIJANA' : '');
+      keadaan.akuan = hasil.akuan || (jawapan === 'TIDAK' ? 'TIDAK TERIMA' : '');
+      if (hasil.fail) keadaan.failAkuan = hasil.fail;
       simpan();
       papar(jawapan === 'YA' ? 'ok' : 'ralat', hasil.mesej);
       aturPaparan();
@@ -552,17 +565,9 @@
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
-  $('btnMuatSurat').addEventListener('click', () => {
-    muatTurunDoc('Surat Lantikan PBD 2027 - ' + keadaan.nama + '.doc', bina(keadaan.jenis, keadaan.nama, keadaan.mapel, false));
-  });
-  $('btnMuatAkuan').addEventListener('click', () => {
-    muatTurunDoc('Akuan Terima PBD 2027 - ' + keadaan.nama + '.doc', bina(keadaan.jenis, keadaan.nama, keadaan.mapel, true));
-  });
-  $('btnMuatKedua').addEventListener('click', () => {
-    if (!keadaan.nama) return;
-    muatTurunDoc('Surat Lantikan dan Akuan Terima PBD 2027 - ' + keadaan.nama + '.doc',
-      bina(keadaan.jenis, keadaan.nama, keadaan.mapel, false) + bina(keadaan.jenis, keadaan.nama, keadaan.mapel, true));
-  });
+  $('btnMuatSurat').addEventListener('click', () => bukaPdf(keadaan.failSurat));
+  $('btnMuatAkuan').addEventListener('click', () => bukaPdf(keadaan.failAkuan));
+  $('btnMuatKedua').addEventListener('click', () => { bukaPdf(keadaan.failSurat); bukaPdf(keadaan.failAkuan); });
   $('btnCetak').addEventListener('click', () => {
     window.print();
   });
@@ -571,7 +576,7 @@
   $('btnMula').addEventListener('click', () => {
     if (!confirm('Mula semula? Rekod sedia ada dalam sheet tidak dipadam.')) return;
     localStorage.removeItem(KUNCI);
-    keadaan = { id: null, nama: '', jenis: '', mapel: [], status: 'BELUM DIJANA', penerimaan: '', akuan: '', pengesahan: '' };
+    keadaan = { id: null, nama: '', jenis: '', mapel: [], status: 'BELUM DIJANA', penerimaan: '', akuan: '', pengesahan: '', failSurat: '', failAkuan: '' };
     senaraiMp = [];
     $('nama').value = '';
     document.querySelectorAll('.mp-pilih').forEach((c) => { c.checked = false; });
@@ -590,6 +595,7 @@
       const r = await hantarPelayan({ tindakan: 'semak', id: keadaan.id });
       if (r.ok) {
         keadaan.status = r.status; keadaan.penerimaan = r.penerimaan; keadaan.akuan = r.akuan; keadaan.pengesahan = r.pengesahan || '';
+        keadaan.failSurat = r.failSurat || keadaan.failSurat || ''; keadaan.failAkuan = r.failAkuan || keadaan.failAkuan || '';
         simpan();
       }
       senaraiMp = [...keadaan.mapel];

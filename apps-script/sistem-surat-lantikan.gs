@@ -122,7 +122,8 @@ function semak(p) {
     ok: true,
     nama: v[LAJUR.NAMA - 1], jenis: v[LAJUR.JENIS - 1], mapel: v[LAJUR.MP - 1],
     status: v[LAJUR.STATUS - 1], penerimaan: v[LAJUR.PENERIMAAN - 1],
-    akuan: v[LAJUR.AKUAN - 1], pengesahan: v[LAJUR.PENGESAHAN - 1]
+    akuan: v[LAJUR.AKUAN - 1], pengesahan: v[LAJUR.PENGESAHAN - 1],
+    failSurat: v[LAJUR.FAIL_SURAT - 1], failAkuan: v[LAJUR.FAIL_AKUAN - 1]
   });
 }
 
