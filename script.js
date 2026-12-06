@@ -399,13 +399,11 @@
     renderInfo();
     renderAnalisisPautan();
     renderCarta();
-    const data = await muatData();
-    renderDashboard(data);
     tunjukHalaman();
   }
 
   // Setiap tab ialah halaman berasingan. Paparkan satu halaman sahaja mengikut hash URL.
-  const HALAMAN = ['utama', 'dashboard', 'pengisian', 'info', 'analisis'];
+  const HALAMAN = ['utama', 'pengisian', 'info', 'analisis'];
 
   function tunjukHalaman() {
     let halaman = location.hash.replace('#', '') || 'utama';
@@ -418,8 +416,6 @@
       tab.classList.toggle('is-active', tab.getAttribute('href') === '#' + halaman);
     });
 
-    // Carta perlu dilukis semula bila halaman Dashboard kembali kelihatan.
-    if (halaman === 'dashboard') carta.forEach((c) => c.resize());
     window.scrollTo(0, 0);
   }
 

@@ -28,7 +28,6 @@
     <nav class="tabs" aria-label="Menu utama">
       <div class="tabs-inner">
         <a href="#utama" class="tab is-active">Utama</a>
-        <a href="#dashboard" class="tab">Dashboard</a>
         <a href="#pengisian" class="tab">Pengisian PBD</a>
         <a href="#info" class="tab">Info PBD</a>
         <a href="#analisis" class="tab">Analisis PBD</a>
@@ -112,102 +111,6 @@
 
     </section>
 
-    <!-- 1. DASHBOARD -->
-    <section id="dashboard" class="section" data-page="dashboard">
-      <div class="section-head">
-        <div>
-          <h2>Dashboard</h2>
-          <p class="section-sub">Snapshot pengisian PBD 2027 📊</p>
-        </div>
-      </div>
-
-      <div class="stats">
-        <div class="card stat">
-          <div class="stat-top">
-            <span class="stat-label">Jumlah Murid</span>
-            <span class="stat-ikon ikon-biru">👥</span>
-          </div>
-          <p class="stat-val" id="st-murid">-</p>
-          <p class="stat-sub">Tingkatan 1 hingga 5</p>
-        </div>
-        <div class="card stat">
-          <div class="stat-top">
-            <span class="stat-label">Jumlah Kelas</span>
-            <span class="stat-ikon ikon-biru">🏫</span>
-          </div>
-          <p class="stat-val" id="st-kelas">-</p>
-          <p class="stat-sub">Sesi pagi dan petang</p>
-        </div>
-        <div class="card stat">
-          <div class="stat-top">
-            <span class="stat-label">Jumlah Guru</span>
-            <span class="stat-ikon ikon-biru">👩‍🏫</span>
-          </div>
-          <p class="stat-val" id="st-guru">-</p>
-          <p class="stat-sub">Guru mata pelajaran</p>
-        </div>
-        <div class="card stat">
-          <div class="stat-top">
-            <span class="stat-label">Peratus Pengisian</span>
-            <span class="stat-ikon ikon-cyan">%</span>
-          </div>
-          <p class="stat-val" id="st-peratus">-</p>
-          <p class="stat-sub">Purata keseluruhan kelas</p>
-        </div>
-        <div class="card stat">
-          <div class="stat-top">
-            <span class="stat-label">Lengkap</span>
-            <span class="stat-ikon ikon-hijau">✓</span>
-          </div>
-          <p class="stat-val nilai-hijau" id="st-lengkap">-</p>
-          <p class="stat-sub">Kelas selesai</p>
-        </div>
-        <div class="card stat">
-          <div class="stat-top">
-            <span class="stat-label">Belum Lengkap</span>
-            <span class="stat-ikon ikon-merah">!</span>
-          </div>
-          <p class="stat-val nilai-merah" id="st-belum">-</p>
-          <p class="stat-sub">Memerlukan tindakan</p>
-        </div>
-      </div>
-
-      <div class="charts">
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h3>Taburan Tahap Penguasaan (TP)</h3>
-              <p class="card-sub">Bilangan murid mengikut TP1 hingga TP6</p>
-            </div>
-            <span class="chip">Keseluruhan</span>
-          </div>
-          <div class="chart-box"><canvas id="chart-tp"></canvas></div>
-        </div>
-
-        <div class="card">
-          <div class="card-head">
-            <div>
-              <h3>Status Mengikut Tingkatan</h3>
-              <p class="card-sub">Peratus pengisian lengkap</p>
-            </div>
-            <span class="chip">%</span>
-          </div>
-          <div class="chart-box"><canvas id="chart-tingkatan"></canvas></div>
-        </div>
-
-        <div class="card wide">
-          <div class="card-head">
-            <div>
-              <h3>Status Mengikut Mata Pelajaran</h3>
-              <p class="card-sub">Peratus pengisian lengkap bagi setiap mata pelajaran</p>
-            </div>
-            <span class="chip">%</span>
-          </div>
-          <div class="chart-box"><canvas id="chart-mata"></canvas></div>
-        </div>
-      </div>
-    </section>
-
     <!-- MENU UTAMA -->
     <section id="menu" class="section" data-page="utama">
       <div class="section-head">
@@ -217,11 +120,6 @@
         </div>
       </div>
       <div class="menu-grid">
-        <a class="menu-card" href="#dashboard">
-          <span class="menu-ikon">📊</span>
-          <strong>DASHBOARD</strong>
-          <span class="ket">Ringkasan pengisian dan statistik</span>
-        </a>
         <a class="menu-card" href="#pengisian">
           <span class="menu-ikon">✏️</span>
           <strong>PENGISIAN PBD</strong>

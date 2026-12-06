@@ -427,12 +427,12 @@ tbody tr:hover td { background: #f8fbff; }
 
 .tp-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px;
   margin-top: 16px;
 }
 .tp-card {
-  background: #fff;
+  background: color-mix(in srgb, var(--c, var(--cyan)) 9%, #fff);
   border: 1px solid var(--sempadan);
   border-top: 4px solid var(--c, var(--cyan));
   border-radius: 12px;
@@ -646,8 +646,10 @@ footer { font-size: 12px; }
 /* ---------- RESPONSIVE ---------- */
 @media (max-width: 900px) {
   .charts { grid-template-columns: 1fr; }
+  .tp-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 @media (max-width: 560px) {
+  .tp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .hero-inner, .tabs-inner, main, .status-bar-inner { padding-left: 16px; padding-right: 16px; }
   .logo { width: 54px; height: 54px; flex-basis: 54px; font-size: 11px; }
   .brand { gap: 12px; }
