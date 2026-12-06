@@ -401,7 +401,29 @@
     renderCarta();
     const data = await muatData();
     renderDashboard(data);
+    tunjukHalaman();
   }
+
+  // Setiap tab ialah halaman berasingan. Paparkan satu halaman sahaja mengikut hash URL.
+  const HALAMAN = ['utama', 'dashboard', 'pengisian', 'info', 'analisis'];
+
+  function tunjukHalaman() {
+    let halaman = location.hash.replace('#', '') || 'utama';
+    if (!HALAMAN.includes(halaman)) halaman = 'utama';
+
+    document.querySelectorAll('[data-page]').forEach((el) => {
+      el.classList.toggle('page-hidden', el.dataset.page !== halaman);
+    });
+    document.querySelectorAll('.tab').forEach((tab) => {
+      tab.classList.toggle('is-active', tab.getAttribute('href') === '#' + halaman);
+    });
+
+    // Carta perlu dilukis semula bila halaman Dashboard kembali kelihatan.
+    if (halaman === 'dashboard') carta.forEach((c) => c.resize());
+    window.scrollTo(0, 0);
+  }
+
+  window.addEventListener('hashchange', tunjukHalaman);
 
   document.addEventListener('DOMContentLoaded', init);
 })();
