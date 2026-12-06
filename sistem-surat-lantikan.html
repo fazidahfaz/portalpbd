@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sistem Surat Lantikan & Akuan Terima PBD 2027</title>
+<style>
+  :root { --navy:#0b1f4b; --navy2:#123473; --cyan:#22c3e6; --hijau:#10b981; --merah:#dc2626; --kuning:#f59e0b; --bg:#eef6fb; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:"Segoe UI", system-ui, Arial, sans-serif; background:var(--bg); color:#0f172a; font-size:14px; }
+  header { background:linear-gradient(135deg,var(--navy),var(--navy2) 60%,#0e7fa0); color:#fff; padding:18px 20px; text-align:center; }
+  header h1 { margin:0; font-size:18px; }
+  header p { margin:4px 0 0; font-size:12px; color:#bfeaf6; }
+  main { max-width:760px; margin:16px auto; padding:0 12px 40px; }
+  .kad { background:#fff; border-radius:14px; box-shadow:0 4px 18px rgba(11,31,75,.08); padding:18px; margin-bottom:14px; border-top:4px solid var(--cyan); }
+  .kad h2 { margin:0 0 8px; font-size:15px; color:var(--navy); }
+  .sub { font-size:12px; color:#64748b; margin:0 0 6px; }
+  label { display:block; font-size:13px; font-weight:600; margin:12px 0 6px; color:var(--navy); }
+  input[type=text] { width:100%; padding:10px 12px; font-size:14px; border:1.5px solid #cbd5e1; border-radius:10px; font-family:inherit; }
+  input:focus { outline:none; border-color:var(--cyan); box-shadow:0 0 0 3px rgba(34,195,230,.2); }
+  .pilihan { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .pilihan label.kotak { margin:0; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px; cursor:pointer; display:flex; gap:8px; }
+  .pilihan label.kotak:has(input:checked) { border-color:var(--cyan); background:#ecfbff; }
+  .pilihan small { display:block; color:#64748b; font-weight:400; }
+  .mp-baris { display:flex; gap:8px; }
+  .mp-baris input { flex:1; }
+  .btn { border:0; border-radius:10px; padding:10px 16px; font-size:14px; font-weight:700; cursor:pointer; color:#fff; }
+  .btn-navy { background:linear-gradient(90deg,var(--navy),#0e7fa0); }
+  .btn-cyan { background:#0e7fa0; }
+  .btn-hijau { background:var(--hijau); }
+  .btn-merah { background:var(--merah); }
+  .btn-kecil { background:#e0f7fd; color:var(--navy); }
+  .btn-besar { width:100%; padding:13px; font-size:15px; margin-top:10px; }
+  .btn:disabled { opacity:.55; cursor:wait; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .chip { background:#e0f7fd; color:var(--navy); border-radius:999px; padding:4px 10px; font-size:13px; display:inline-flex; gap:6px; align-items:center; }
+  .chip button { border:0; background:none; color:var(--merah); font-weight:700; cursor:pointer; padding:0; }
+  .mesej { margin-top:10px; padding:10px 12px; border-radius:10px; font-size:13px; display:none; }
+  .mesej.ok { display:block; background:#d1fae5; color:#065f46; }
+  .mesej.ralat { display:block; background:#fee2e2; color:#7f1d1d; }
+  .mesej.info { display:block; background:#e0f2fe; color:#0c4a6e; }
+  /* status */
+  .status { display:flex; flex-wrap:wrap; gap:6px; }
+  .st { font-size:12px; padding:6px 10px; border-radius:999px; background:#e2e8f0; color:#475569; font-weight:600; }
+  .st.aktif { background:var(--navy); color:#fff; }
+  .st.lulus { background:var(--hijau); color:#fff; }
+  .st.tolak { background:var(--merah); color:#fff; }
+  .rekod { font-size:13px; margin-top:10px; line-height:1.7; }
+  /* soalan */
+  .soalan { text-align:center; }
+  .soalan h3 { color:var(--navy); margin:4px 0 10px; font-size:16px; }
+  .soalan .dua { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  /* surat */
+  .surat { background:#fff; color:#111; font-family:"Times New Roman", serif; font-size:12pt; line-height:1.4; padding:30px 36px; border:1px solid #cbd5e1; border-radius:8px; margin:12px 0; }
+  .surat .kepala { text-align:center; font-weight:bold; }
+  .surat .tajuk { text-align:center; font-weight:bold; margin:10px 0; }
+  .surat p { margin:0 0 10px; }
+  .surat table { width:100%; border-collapse:collapse; margin:8px 0 12px; font-size:11pt; }
+  .surat th, .surat td { border:1px solid #333; padding:4px 6px; text-align:left; vertical-align:top; }
+  .surat .tengah { text-align:center; font-size:10.5pt; }
+  .surat .ruang { display:inline-block; min-width:200px; border-bottom:1px dotted #333; }
+  .tag { display:inline-block; font-size:11px; font-weight:700; background:var(--kuning); color:#111; padding:2px 8px; border-radius:6px; margin-bottom:4px; }
+  .muat-turun { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:6px; }
+  .hidden { display:none !important; }
+  @media (max-width:560px) {
+    .pilihan, .soalan .dua, .muat-turun { grid-template-columns:1fr; }
+    .surat { padding:20px; font-size:11pt; }
+  }
+  @media print {
+    body { background:#fff; }
+    header, main > .kad, #bahagian-tindakan, #bahagian-status, .btn, .mesej, #bahagian-soalan, #bahagian-pengesahan, #tag-akuan { display:none !important; }
+    main { max-width:none; margin:0; padding:0; }
+    .surat { border:0; margin:0; padding:0; page-break-after:always; }
+    .surat.akuan { page-break-before:always; }
+    @page { size:A4 portrait; margin:18mm; }
+  }
+
+  /* Gaya ceria 3D (clay) */
+  body { background: radial-gradient(circle at 10% 10%, #fde68a 0, transparent 35%), radial-gradient(circle at 90% 20%, #a5f3fc 0, transparent 35%), radial-gradient(circle at 50% 100%, #d9f99d 0, transparent 40%), #f0f9ff; }
+  header { border-radius:0 0 34px 34px; box-shadow:0 10px 0 #0e7fa0, 0 18px 30px rgba(11,31,75,.25); }
+  header h1 { font-size:20px; text-shadow:0 3px 0 rgba(0,0,0,.25); }
+  .kad { border-radius:26px; border:none; border-top:none; background:#fff; box-shadow: 0 10px 0 #cfe8f3, 0 16px 28px rgba(11,31,75,.14), inset 0 -4px 0 rgba(34,195,230,.25); padding:22px; margin-bottom:22px; transition:transform .15s ease; }
+  .kad:hover { transform:translateY(-2px); }
+  .kad h2 { font-size:17px; color:#0b1f4b; }
+  .kad h2::before { content:"✨ "; }
+  .btn { border-radius:18px; box-shadow:0 6px 0 rgba(0,0,0,.18), 0 10px 18px rgba(11,31,75,.2); transform:translateY(0); transition:transform .08s ease, box-shadow .08s ease; }
+  .btn:active { transform:translateY(4px); box-shadow:0 2px 0 rgba(0,0,0,.18); }
+  .btn-navy { background:linear-gradient(180deg,#22c3e6,#0e7fa0); }
+  .btn-hijau { background:linear-gradient(180deg,#6ee7b7,#10b981); }
+  .btn-merah { background:linear-gradient(180deg,#fca5a5,#dc2626); }
+  .btn-cyan { background:linear-gradient(180deg,#67e8f9,#0891b2); }
+  .btn-kecil { background:linear-gradient(180deg,#ffffff,#e0f7fd); color:#0b1f4b; box-shadow:0 4px 0 #bae6fd, 0 6px 12px rgba(11,31,75,.12); }
+  input[type=text] { border-radius:16px; border:2px solid #bae6fd; box-shadow:inset 0 3px 6px rgba(11,31,75,.06); }
+  .pilihan label.kotak { border-radius:20px; border:2px solid #bae6fd; box-shadow:0 5px 0 #e0f2fe; }
+  .pilihan label.kotak:has(input:checked) { background:linear-gradient(180deg,#ecfeff,#cffafe); border-color:#22c3e6; box-shadow:0 5px 0 #67e8f9; }
+  .chip { box-shadow:0 3px 0 #a5f3fc; border-radius:999px; }
+  .st { border-radius:999px; box-shadow:0 3px 0 rgba(0,0,0,.12); }
+  .st.aktif { background:linear-gradient(180deg,#22c3e6,#0e7fa0); }
+  .st.lulus { background:linear-gradient(180deg,#6ee7b7,#10b981); }
+  .st.tolak { background:linear-gradient(180deg,#fca5a5,#dc2626); }
+  .tag { border-radius:999px; box-shadow:0 3px 0 #d97706; background:linear-gradient(180deg,#fde68a,#f59e0b); }
+  .surat { border-radius:20px; box-shadow:0 8px 0 #e2e8f0, 0 12px 20px rgba(11,31,75,.12); border:2px solid #e0f2fe; }
+  .mesej { border-radius:16px; box-shadow:0 4px 0 rgba(0,0,0,.08); }
+  .soalan h3 { font-size:18px; }
+  @media print { .kad, .surat, .btn { box-shadow:none !important; transform:none !important; } body { background:#fff !important; } }
+
+  /* Gaya clay (claymorphism) lebih menonjol */
+  body { background: #e0f2fe; }
+  .kad { border-radius:36px; background:linear-gradient(160deg,#ffffff,#f1f9ff); border:none;
+    box-shadow: 14px 14px 28px rgba(11,31,75,.16), -10px -10px 22px rgba(255,255,255,.95), inset 6px 6px 12px rgba(255,255,255,.9), inset -6px -8px 14px rgba(34,195,230,.18); }
+  .btn { border-radius:26px; box-shadow: 8px 10px 18px rgba(11,31,75,.25), inset 3px 4px 6px rgba(255,255,255,.45), inset -4px -6px 8px rgba(0,0,0,.12); }
+  .btn:active { box-shadow: 3px 4px 8px rgba(11,31,75,.2), inset 3px 4px 6px rgba(0,0,0,.12); }
+  .btn-kecil { box-shadow: 5px 6px 12px rgba(11,31,75,.15), inset 2px 2px 4px rgba(255,255,255,.9); }
+  .pilihan label.kotak { border-radius:28px; border:none; background:#fff; box-shadow: 8px 8px 16px rgba(11,31,75,.12), -6px -6px 12px rgba(255,255,255,.95), inset 3px 3px 6px rgba(255,255,255,.9); }
+  .pilihan label.kotak:has(input:checked) { background:linear-gradient(160deg,#cffafe,#a5f3fc); box-shadow: inset 4px 4px 10px rgba(14,127,160,.25), inset -4px -4px 10px rgba(255,255,255,.7); }
+  input[type=text] { border-radius:22px; border:none; background:#f0f9ff; box-shadow: inset 4px 4px 8px rgba(11,31,75,.1), inset -3px -3px 6px rgba(255,255,255,.9); }
+  .chip { border-radius:999px; box-shadow: 4px 5px 10px rgba(11,31,75,.12), inset 2px 2px 4px rgba(255,255,255,.8); }
+  .surat { border-radius:30px; border:none; box-shadow: 12px 12px 24px rgba(11,31,75,.15), -8px -8px 18px rgba(255,255,255,.9); }
+  .mesej { border-radius:22px; }
+  @media print { .kad, .surat, .btn, .pilihan label.kotak { box-shadow:none !important; } }
+
+  .mp-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(180px,1fr)); gap:10px; margin-top:6px; }
+  .mp-kotak { display:flex; align-items:center; gap:8px; padding:10px 12px; border-radius:16px; background:#fff; cursor:pointer; font-weight:600; color:#142B4D;
+    box-shadow: 5px 6px 12px rgba(11,31,75,.1), -3px -3px 8px rgba(255,255,255,.9); }
+  .mp-kotak:has(input:checked) { background:linear-gradient(160deg,#cffafe,#a5f3fc); box-shadow: inset 3px 3px 8px rgba(14,127,160,.25); }
+  .mp-kotak input { accent-color:#142B4D; width:16px; height:16px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Sistem Surat Lantikan &amp; Akuan Terima PBD 2027</h1>
+  <p>SMK Lunas · Pentaksir dan Ketua Pentaksir</p>
+</header>
+
+<main>
+
+  <!-- MODUL 1: BORANG MAKLUMAT LANTIKAN -->
+  <section class="kad" id="bahagian-borang">
+    <h2>1. Maklumat Lantikan</h2>
+    <p class="sub">Pilih kategori, isi nama dan mata pelajaran, kemudian tekan Jana Surat Lantikan.</p>
+
+    <label>Kategori lantikan</label>
+    <div class="pilihan">
+      <label class="kotak"><input type="radio" name="jenis" value="Pentaksir" checked><span>Pentaksir PBD<small>Untuk semua guru</small></span></label>
+      <label class="kotak"><input type="radio" name="jenis" value="Ketua Pentaksir"><span>Ketua Pentaksir PBD<small>Untuk Ketua Panitia</small></span></label>
+    </div>
+
+    <label for="nama">Nama penuh guru</label>
+    <input type="text" id="nama" list="senarai" placeholder="Taip atau pilih nama">
+    <datalist id="senarai">
+        <option value="Adzlina binti Adnan">
+        <option value="Ahmad Zamri bin Omar">
+        <option value="Amirah Az Zahra binti Ahmad Fuad">
+        <option value="Anas bin Abdullah">
+        <option value="Azmi bin Razak">
+        <option value="Baladevar A/L Jayaraman">
+        <option value="Banumathy a/p Muniandy">
+        <option value="Chandrasekaran A/L Ramasamy">
+        <option value="Emellia binti Md Dazali">
+        <option value="Faizul bin Ahmad">
+        <option value="Fazidah binti Zainal Abidin">
+        <option value="Gustina binti Harun">
+        <option value="Haikal Zannoun binti Mohammad Tasnim">
+        <option value="Halifah binti Kasim">
+        <option value="Halimatun Sa'adiah binti Mohd Akhir">
+        <option value="Halimatun Saadiah binti Hasan">
+        <option value="Hamidah binti Ibrahim">
+        <option value="Izzah Nabilah binti Abdul Ghani">
+        <option value="Izzati Amira binti Ishak @ Isaak">
+        <option value="Junainah binti Hussin">
+        <option value="Kamala Devi A/P Ponniah">
+        <option value="Khaw Nilavani">
+        <option value="Ku Rohaida binti Ku Shafie">
+        <option value="Latifah binti Ahmad">
+        <option value="Lim Guat Ling">
+        <option value="Masnizatul Aziah binti Abu Mansor">
+        <option value="Mohamad Norain bin Che Aad @ Che Saad">
+        <option value="Mohd Faquan bin Khalid">
+        <option value="Mohd Fitri bin Othman">
+        <option value="Mohd Saiful bin Azmi">
+        <option value="Mohd Sani bin Abu Bakar">
+        <option value="Monalizaa binti Ghazali">
+        <option value="Muhamad Arif Khairuddin bin Abd Aziz">
+        <option value="Muhamad Zaki bin Rajali@Ghazali">
+        <option value="Muhammad Haniff bin Roslam">
+        <option value="Muhammad Khirul Safiq bin Md Said">
+        <option value="Muhammad Luqmanulhakeem bin Jamaluddin">
+        <option value="Muhammad Muhafiz bin Hulaimi">
+        <option value="Muneswari A/P Kanagaraj">
+        <option value="Muzrika binti Sakri">
+        <option value="Noor A'mirah binti Daman Huri">
+        <option value="Noor Ainil Munirah binti Faizol">
+        <option value="Noor Amirah binti Rosli">
+        <option value="Noor Aribah binti Mohd Yusoff">
+        <option value="Noor Shahirah Idayu binti Hashim">
+        <option value="Noor Shamila binti Abdul Khadir">
+        <option value="Nor Adlina binti Ali">
+        <option value="Nor Liza binti Seman">
+        <option value="Nor Zanariyah binti Ahmad">
+        <option value="Norehan binti Che Hamid">
+        <option value="Norhusma binti Harun">
+        <option value="Norizam Azwani binti Abu Yaziz">
+        <option value="Norshahida binti Mohd Sokri">
+        <option value="Norsyabina binti Seeni Mohamed">
+        <option value="Nur Amalina binti Rahmad Syah">
+        <option value="Nur Azwa binti Muhamad Yusof">
+        <option value="Nur Fatin Aisyah binti Abdul Rahim">
+        <option value="Nur Fazira binti Mohd Yusof">
+        <option value="Nur Hamizah binti Hamidon">
+        <option value="Nur Hidayah binti Abd. Rahman">
+        <option value="Nur Khairul Husna binti Ismail">
+        <option value="Nur Syamimi binti Muhamed Bustaman">
+        <option value="Nur Zulaika Atiqah binti Muhamad Zamani">
+        <option value="Nurashikin binti Zahari">
+        <option value="Nurfarah Dina binti Tajudin">
+        <option value="Nurmiati binti Muhd Nursyah">
+        <option value="Nurul Aina binti Mohamad Zaini">
+        <option value="Nurul Hafiza binti Mustafa">
+        <option value="Nurul Izzah binti Mat Sahak">
+        <option value="Nurul Shuhada binti Md Isa">
+        <option value="Ong Nyin San">
+        <option value="Peterus Anak Mun">
+        <option value="Rafie bin Ahmad Kanafian">
+        <option value="Rahimah binti Abdul Rahim">
+        <option value="Ramani Yama A/P Apparao">
+        <option value="Ranjiny A/P Balakrishnan">
+        <option value="Rashidah binti Othman">
+        <option value="Ravanan A/L Jayaguru">
+        <option value="Rizal Fahmi bin Roshidi">
+        <option value="Rohani binti Ahamad">
+        <option value="Roslan bin Hasan">
+        <option value="Rosmaria binti Awang Hamat">
+        <option value="Santhi A/P Pentiah">
+        <option value="Shafinas binti Ibrahim">
+        <option value="Siti Aishah binti Mohd Zin">
+        <option value="Siti Amira binti Tajudin">
+        <option value="Siti Haryati binti Idris">
+        <option value="Siti Khalijah binti Abu Kasim">
+        <option value="Siti Norayu binti Ismail">
+        <option value="Siti Nurshafiqa binti Aminudin">
+        <option value="Siti Salmah binti Samsudin">
+        <option value="Sivanesvari A/P Subramaniam">
+        <option value="Suryati binti Ratim">
+        <option value="Syakriah binti Ishak">
+        <option value="Tamil Malar A/P Pachaiyapan">
+        <option value="Tang Soo Yee">
+        <option value="Tuanpah Nor Salwa bt Sharif Abdul Aziz">
+        <option value="Ummi Umairoh binti Othman">
+        <option value="Wan Affaizi bin Wan Ahmad">
+        <option value="Yahaya bin Yaakob">
+        <option value="Yusof bin Salleh">
+        <option value="Zahrah binti Mat">
+        <option value="Zuraida binti Mat Desa">
+      </datalist>
+
+    <label>Mata pelajaran (MP) - boleh pilih lebih dari satu</label>
+    <div class="mp-grid">
+      <label class="mp-kotak"><input type="checkbox" class="mp-pilih" value="Bahasa Melayu"><span>Bahasa Melayu</span></label>
+      <label class="mp-kotak"><input type="checkbox" class="mp-pilih" value="Bahasa Inggeris"><span>Bahasa Inggeris</span></label>
+      <label class="mp-kotak"><input type="checkbox" class="mp-pilih" value="Matematik"><span>Matematik</span></label>
+      <label class="mp-kotak"><input type="checkbox" class="mp-pilih" value="Sains"><span>Sains</span></label>
+      <label class="mp-kotak"><input type="checkbox" class="mp-pilih" value="Sejarah"><span>Sejarah</span></label>
+      <label class="mp-kotak"><input type="checkbox" class="mp-pilih" value="Pendidikan Islam"><span>Pendidikan Islam</span></label>
+      <label class="mp-kotak"><input type="checkbox" class="mp-pilih" value="Pendidikan Moral"><span>Pendidikan Moral</span></label>
+      <label class="mp-kotak"><input type="checkbox" class="mp-pilih" value="Geografi"><span>Geografi</span></label>
+      <label class="mp-kotak"><input type="checkbox" class="mp-pilih" value="RBT"><span>RBT</span></label>
+      <label class="mp-kotak"><input type="checkbox" class="mp-pilih" value="Pendidikan Seni Visual"><span>Pendidikan Seni Visual</span></label>
+      <label class="mp-kotak"><input type="checkbox" class="mp-pilih" value="PJPK"><span>PJPK</span></label>
+      <label class="mp-kotak"><input type="checkbox" id="mpLainChk"><span>Lain-lain</span></label>
+    </div>
+    <input type="text" id="mpLain" placeholder="Tulis MP lain (jika ada)" style="margin-top:10px">
+
+    <button type="button" class="btn btn-navy btn-besar" id="btnJana">JANA SURAT LANTIKAN</button>
+    <div class="mesej" id="mesej"></div>
+  </section>
+
+  <!-- STATUS -->
+  <section class="kad hidden" id="bahagian-status">
+    <h2>Status</h2>
+    <div class="status" id="senaraiStatus"></div>
+    <div class="rekod" id="rekod"></div>
+    <div style="margin-top:10px"><button type="button" class="btn btn-kecil" id="btnMula">Mula semula</button></div>
+  </section>
+
+  <!-- SURAT LANTIKAN -->
+  <section class="kad hidden" id="bahagian-surat">
+    <span class="tag">SURAT LANTIKAN</span>
+    <div id="pratonton-surat"></div>
+  </section>
+
+  <!-- MODUL 3: PENGESAHAN PENERIMAAN -->
+  <section class="kad soalan hidden" id="bahagian-soalan">
+    <h3>ADAKAH ANDA MENERIMA PELANTIKAN INI?</h3>
+    <div class="dua">
+      <button type="button" class="btn btn-hijau" id="btnYa">YA, TERIMA</button>
+      <button type="button" class="btn btn-merah" id="btnTidak">TIDAK, SAYA TIDAK TERIMA</button>
+    </div>
+  </section>
+
+  <!-- TIDAK TERIMA -->
+  <section class="kad hidden" id="bahagian-tidak">
+    <div class="mesej ralat" style="display:block">Status dicatat: <b>TIDAK TERIMA</b>. Surat akuan terima tidak dijana.</div>
+  </section>
+
+  <!-- MODUL 4: AKUAN TERIMA -->
+  <section class="kad hidden" id="bahagian-akuan">
+    <span class="tag" id="tag-akuan">AKUAN TERIMA (MENUNGGU SEMAKAN)</span>
+    <div id="pratonton-akuan"></div>
+  </section>
+
+  <!-- MODUL 5: PENGESAHAN AKHIR -->
+  <section class="kad soalan hidden" id="bahagian-pengesahan">
+    <h3>Semak akuan terima di atas, kemudian sahkan.</h3>
+    <button type="button" class="btn btn-navy btn-besar" id="btnSahkan">SETUJU / TERIMA</button>
+  </section>
+
+  <!-- MODUL 6: MUAT TURUN DAN CETAK -->
+  <section class="kad hidden" id="bahagian-tindakan">
+    <h2>Muat turun dan cetak</h2>
+    <div class="mesej ok" id="mesej-sah" style="display:none"></div>
+    <div class="muat-turun">
+      <button type="button" class="btn btn-cyan" id="btnMuatSurat">DOWNLOAD SURAT LANTIKAN (.doc)</button>
+      <button type="button" class="btn btn-cyan" id="btnMuatAkuan">DOWNLOAD SURAT AKUAN TERIMA (.doc)</button>
+      <button type="button" class="btn btn-navy" id="btnMuatKedua">DOWNLOAD KEDUA-DUA SURAT</button>
+    </div>
+    <button type="button" class="btn btn-navy btn-besar" id="btnCetak">CETAK</button>
+  </section>
+
+</main>
+
+<script>
+  // ---- Tetapan (samakan dengan CONFIG dalam skrip Apps Script) ----
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwmnJupoNqFiHbDq2rztml3VMWd0GQnYNgmzQkSdk-XLq08Y9-nu_ODSFfH77jgE0WjfA/exec';
+  const CFG = {
+    ruj: '[RUJ SURAT]',
+    tarikh: '7 Januari 2027',
+    pertengahan: '[TARIKH MULA] hingga [TARIKH AKHIR]',
+    akhirSesi: '[TARIKH MULA] hingga [TARIKH AKHIR]',
+    akhirRekod: '[TARIKH MULA] hingga [TARIKH AKHIR]',
+    pengetua: 'HALIFAH BINTI KASIM'
+  };
+  const STATUS = ['BELUM DIJANA', 'SURAT LANTIKAN DIJANA', 'BELUM MEMBERI JAWAPAN', 'TIDAK TERIMA', 'MENUNGGU AKUAN TERIMA', 'SETUJU / DISAHKAN'];
+  const KUNCI = 'sistemSurat2027';
+
+  const $ = (id) => document.getElementById(id);
+  let keadaan = { id: null, nama: '', jenis: '', mapel: [], status: 'BELUM DIJANA', penerimaan: '', akuan: '', pengesahan: '' };
+  let senaraiMp = [];
+
+  function esc(t) { return (t || '').replace(/[&<>"]/g, (c) => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;' }[c])); }
+  function papar(jenis, teks) { const m = $('mesej'); m.className = 'mesej ' + jenis; m.textContent = teks; }
+  function simpan() { localStorage.setItem(KUNCI, JSON.stringify(keadaan)); }
+
+  // ---- Chip mata pelajaran ----
+  function lukisMp() {
+    if (!$('senaraiMp')) { return; }
+    $('senaraiMp').innerHTML = senaraiMp.map((m, i) =>
+      `<span class="chip">${esc(m)} <button type="button" data-i="${i}" aria-label="Buang">×</button></span>`).join('');
+  }
+  function tambahMp() {
+    const v = $('mpInput').value.trim();
+    if (!v) return;
+    if (!senaraiMp.includes(v)) senaraiMp.push(v);
+    $('mpInput').value = '';
+    lukisMp();
+  }
+
+  // ---- Paparan ----
+  function lukisStatus() {
+    const aktif = keadaan.status;
+    const senarai = STATUS.map((s) => {
+      let kelas = 'st';
+      if (s === aktif) kelas += aktif === 'TIDAK TERIMA' ? ' tolak' : (aktif === 'SETUJU / DISAHKAN' ? ' lulus' : ' aktif');
+      return `<span class="${kelas}">${s}</span>`;
+    }).join('');
+    $('senaraiStatus').innerHTML = senarai;
+    $('rekod').innerHTML =
+      `Nama: <b>${esc(keadaan.nama)}</b><br>` +
+      `Kategori: ${esc(keadaan.jenis)}<br>` +
+      `Mata pelajaran: ${esc(keadaan.mapel.join(', '))}<br>` +
+      `Status penerimaan: ${esc(keadaan.penerimaan || '-')}<br>` +
+      `Status akuan terima: ${esc(keadaan.akuan || '-')}` +
+      (keadaan.pengesahan ? `<br>Tarikh pengesahan: <b>${esc(keadaan.pengesahan)}</b>` : '');
+  }
+
+  function bina(jenis, nama, mapel, akuan) {
+    const ketua = jenis === 'Ketua Pentaksir';
+    const gelaran = ketua ? 'KETUA PENTAKSIR' : 'PENTAKSIR';
+    const peranan = ketua ? 'KETUA PENTAKSIR SEKOLAH' : 'PENTAKSIR SEKOLAH';
+    const n = esc(nama) || '[NAMA]';
+    const mp = mapel.length ? esc(mapel.join(', ')) : '[MATA PELAJARAN]';
+    const kepala = `<div class="kepala">KEMENTERIAN PENDIDIKAN MALAYSIA<br>SEKOLAH MENENGAH KEBANGSAAN LUNAS,<br>09600 LUNAS,<br>KEDAH DARUL AMAN.<br><span style="font-weight:normal;font-size:10pt">Telefon: 04 – 4848773 &nbsp;|&nbsp; Email Rasmi: KEA5069@moe.edu.my</span></div><hr>`;
+    const tanda = `<p class="tengah">“MALAYSIA MADANI”<br>“BERKHIDMAT UNTUK NEGARA”<br>“PENDIDIKAN CEMERLANG KEDAH GEMILANG”</p>`;
+    if (!akuan) {
+      return `<div class="surat">${kepala}
+  <div style="text-align:right;">Ruj. Kami: ${esc(CFG.ruj)}<br>Tarikh: ${esc(CFG.tarikh)}</div>
+  <p>Tuan/Puan <b>${n}</b>,</p>
+  <div class="tajuk">PELANTIKAN SEBAGAI ${gelaran} PENTAKSIRAN BILIK DARJAH (PBD) BAGI TAHUN 2027</div>
+  <p>Perkara di atas adalah dirujuk.</p>
+  <p>2. Sukacitanya dimaklumkan bahawa tuan/puan telah dilantik sebagai <b>${peranan}</b> untuk melaksanakan Pentaksiran Bilik Darjah (PBD) SMK Lunas bagi tahun 2027.</p>
+  <p>Mata pelajaran: ${mp}</p>
+  <p>3. Pelaksanaan, perekodan dan pelaporan PBD ini hendaklah dilaksanakan melalui Sistem Pengurusan Pentaksiran Bersepadu (SPPB) Kementerian Pendidikan Malaysia seperti ketetapan berikut:</p>
+  <table>
+    <tr><th>Perkara</th><th>Tarikh Pelaksanaan</th></tr>
+    <tr><td>Pelaksanaan PBD: membina instrumen dan mentaksir murid berdasarkan Tahap Penguasaan dalam DSKP</td><td>Sepanjang tahun</td></tr>
+    <tr><td>Perekodan dan pelaporan PBD dalam Modul SPPB bagi pertengahan tahun 2027</td><td>${esc(CFG.pertengahan)}</td></tr>
+    <tr><td>Pelaksanaan Pentaksiran Akhir Sesi Akademik 2027</td><td>${esc(CFG.akhirSesi)}</td></tr>
+    <tr><td>Perekodan dan pelaporan PBD dalam Modul SPPB bagi akhir 2027</td><td>${esc(CFG.akhirRekod)}</td></tr>
+  </table>
+  <p>4. Diharapkan dengan pelantikan ini, tuan/puan dapat melaksanakan tugas tersebut sebaiknya dan penuh dedikasi mengikut panduan yang telah ditetapkan.</p>
+  <p>Sekian, terima kasih.</p>
+  ${tanda}
+  <p>Saya yang menjalankan amanah,<br><br><br><b>${esc(CFG.pengetua)}</b><br>Pengetua<br>Sekolah Menengah Kebangsaan Lunas<br>Kedah Darul Aman</p>
+</div>`;
+    }
+    return `<div class="surat akuan">${kepala}
+  <div class="tajuk">AKUAN TERIMA PELANTIKAN SEBAGAI ${gelaran} PENTAKSIRAN BILIK DARJAH (PBD) BAGI TAHUN 2027</div>
+  <p>Saya, <b>${n}</b></p>
+  <p>Jawatan: ${gelaran} PBD</p>
+  <p>Mata pelajaran: ${mp}</p>
+  <p>Dengan sukacitanya menerima perlantikan jawatan di atas bagi tahun 2027 melalui surat bilangan: ${esc(CFG.ruj)} bertarikh ${esc(CFG.tarikh)}.</p>
+  <p>Sekian, terima kasih.</p>
+  ${tanda}
+  <p>Saya yang menjalankan amanah,<br><br><br>...............................................................................<br>(<b>${n}</b>)</p>
+</div>`;
+  }
+
+  function paparSurat() {
+    $('pratonton-surat').innerHTML = bina(keadaan.jenis, keadaan.nama, keadaan.mapel, false);
+    $('bahagian-surat').classList.remove('hidden');
+  }
+  function paparAkuan() {
+    $('pratonton-akuan').innerHTML = bina(keadaan.jenis, keadaan.nama, keadaan.mapel, true);
+    $('bahagian-akuan').classList.remove('hidden');
+  }
+
+  // Sembunyi/tunjuk bahagian ikut peringkat semasa
+  function aturPaparan() {
+    const s = keadaan.status;
+    const ada = !!keadaan.id;
+    $('bahagian-status').classList.toggle('hidden', !ada);
+    $('bahagian-surat').classList.toggle('hidden', !ada);
+    $('bahagian-soalan').classList.toggle('hidden', !(ada && (s === 'SURAT LANTIKAN DIJANA' || s === 'BELUM MEMBERI JAWAPAN')));
+    $('bahagian-tidak').classList.toggle('hidden', s !== 'TIDAK TERIMA');
+    $('bahagian-akuan').classList.toggle('hidden', !(s === 'MENUNGGU AKUAN TERIMA' || s === 'SETUJU / DISAHKAN'));
+    $('bahagian-pengesahan').classList.toggle('hidden', s !== 'MENUNGGU AKUAN TERIMA');
+    $('bahagian-tindakan').classList.toggle('hidden', s !== 'SETUJU / DISAHKAN');
+    if (ada) $('bahagian-borang').classList.toggle('hidden', s !== 'BELUM DIJANA');
+    if (s === 'MENUNGGU AKUAN TERIMA' || s === 'SETUJU / DISAHKAN') paparAkuan();
+    if (ada) paparSurat();
+    if (s === 'SETUJU / DISAHKAN') {
+      $('mesej-sah').style.display = 'block';
+      $('mesej-sah').textContent = 'AKUAN TERIMA DISAHKAN pada ' + keadaan.pengesahan;
+    }
+    lukisStatus();
+  }
+
+  // ---- Panggilan pelayan ----
+  async function hantarPelayan(data) {
+    const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: new URLSearchParams(data) });
+    return res.json();
+  }
+
+  async function muatSemula(btn, mesejAsal) {
+    btn.disabled = true;
+    try { return await hantarPelayan({ tindakan: 'semak', id: keadaan.id }); }
+    finally { btn.disabled = false; }
+  }
+
+  // ---- Modul 2: jana surat (hantar rekod ke sheet + PDF) ----
+  $('btnJana').addEventListener('click', async () => {
+    const nama = $('nama').value.trim();
+    const jenis = document.querySelector('input[name=jenis]:checked').value;
+    senaraiMp = [...document.querySelectorAll('.mp-pilih:checked')].map((i) => i.value);
+    const lain = $('mpLain').value.trim();
+    if ($('mpLainChk').checked && lain) senaraiMp.push(lain);
+    if (!nama) return papar('ralat', 'Sila isi nama penuh guru.');
+    if (senaraiMp.length === 0) return papar('ralat', 'Sila pilih sekurang-kurangnya satu mata pelajaran.');
+    const btn = $('btnJana');
+    btn.disabled = true; btn.textContent = 'Menjana...';
+    try {
+      const hasil = await hantarPelayan({ tindakan: 'hantar', nama, jenis, mapel: JSON.stringify(senaraiMp) });
+      if (!hasil.ok) return papar('ralat', hasil.mesej || 'Berlaku ralat.');
+      keadaan = { id: hasil.id, nama, jenis, mapel: [...senaraiMp], status: hasil.status, penerimaan: hasil.penerimaan, akuan: '', pengesahan: '' };
+      simpan();
+      papar('ok', hasil.mesej);
+      aturPaparan();
+      $('bahagian-soalan').scrollIntoView({ behavior: 'smooth' });
+    } catch (err) {
+      papar('ralat', 'Tidak dapat menghubungi pelayan. Semak sambungan dan cuba lagi.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'JANA SURAT LANTIKAN';
+    }
+  });
+
+  // ---- Modul 3: jawapan YA / TIDAK ----
+  async function jawab(jawapan) {
+    if (!keadaan.id) return;
+    const butang = [$('btnYa'), $('btnTidak')];
+    butang.forEach((b) => b.disabled = true);
+    try {
+      const hasil = await hantarPelayan({ tindakan: 'jawab', id: keadaan.id, jawapan });
+      if (!hasil.ok) return papar('ralat', hasil.mesej || 'Berlaku ralat.');
+      keadaan.status = hasil.status;
+      keadaan.penerimaan = hasil.penerimaan;
+      keadaan.akuan = hasil.akuan || (jawapan === 'TIDAK' ? 'TIDAK DIJANA' : '');
+      simpan();
+      papar(jawapan === 'YA' ? 'ok' : 'ralat', hasil.mesej);
+      aturPaparan();
+    } catch (err) {
+      papar('ralat', 'Tidak dapat menghubungi pelayan. Cuba lagi.');
+    } finally {
+      butang.forEach((b) => b.disabled = false);
+    }
+  }
+  $('btnYa').addEventListener('click', () => jawab('YA'));
+  $('btnTidak').addEventListener('click', () => jawab('TIDAK'));
+
+  // ---- Modul 5: pengesahan akhir ----
+  $('btnSahkan').addEventListener('click', async () => {
+    const btn = $('btnSahkan');
+    btn.disabled = true; btn.textContent = 'Menyimpan...';
+    try {
+      const hasil = await hantarPelayan({ tindakan: 'sahkan', id: keadaan.id });
+      if (!hasil.ok) return papar('ralat', hasil.mesej || 'Berlaku ralat.');
+      keadaan.status = hasil.status;
+      keadaan.penerimaan = 'SETUJU';
+      keadaan.akuan = 'AKUAN TERIMA DISAHKAN';
+      keadaan.pengesahan = hasil.pengesahan;
+      simpan();
+      aturPaparan();
+    } catch (err) {
+      papar('ralat', 'Tidak dapat menghubungi pelayan. Cuba lagi.');
+    } finally {
+      btn.disabled = false; btn.textContent = 'SETUJU DAN SAHKAN PENERIMAAN';
+    }
+  });
+
+  // ---- Modul 6: muat turun dan cetak ----
+  function muatTurunDoc(nama, html) {
+    const doc = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">
+<head><meta charset="utf-8"><style>
+  body { font-family: "Times New Roman", serif; font-size: 12pt; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #333; padding: 4px 6px; vertical-align: top; }
+  .kepala, .tajuk { text-align: center; font-weight: bold; }
+  .tengah { text-align: center; font-size: 10.5pt; }
+</style></head><body>${html}</body></html>`;
+    const blob = new Blob(['﻿', doc], { type: 'application/msword' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = nama;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+  $('btnMuatSurat').addEventListener('click', () => {
+    muatTurunDoc('Surat Lantikan PBD 2027 - ' + keadaan.nama + '.doc', bina(keadaan.jenis, keadaan.nama, keadaan.mapel, false));
+  });
+  $('btnMuatAkuan').addEventListener('click', () => {
+    muatTurunDoc('Akuan Terima PBD 2027 - ' + keadaan.nama + '.doc', bina(keadaan.jenis, keadaan.nama, keadaan.mapel, true));
+  });
+  $('btnMuatKedua').addEventListener('click', () => {
+    if (!keadaan.nama) return;
+    muatTurunDoc('Surat Lantikan dan Akuan Terima PBD 2027 - ' + keadaan.nama + '.doc',
+      bina(keadaan.jenis, keadaan.nama, keadaan.mapel, false) + bina(keadaan.jenis, keadaan.nama, keadaan.mapel, true));
+  });
+  $('btnCetak').addEventListener('click', () => {
+    window.print();
+  });
+
+  // ---- Mula semula ----
+  $('btnMula').addEventListener('click', () => {
+    if (!confirm('Mula semula? Rekod sedia ada dalam sheet tidak dipadam.')) return;
+    localStorage.removeItem(KUNCI);
+    keadaan = { id: null, nama: '', jenis: '', mapel: [], status: 'BELUM DIJANA', penerimaan: '', akuan: '', pengesahan: '' };
+    senaraiMp = [];
+    $('nama').value = '';
+    document.querySelectorAll('.mp-pilih').forEach((c) => { c.checked = false; });
+    $('mpLainChk').checked = false; $('mpLain').value = '';
+    $('bahagian-borang').classList.remove('hidden');
+    aturPaparan();
+    papar('info', 'Sila isi maklumat baharu.');
+  });
+
+  // ---- Muat semula status apabila halaman dibuka ----
+  (async function mula() {
+    try {
+      const simpanan = JSON.parse(localStorage.getItem(KUNCI) || 'null');
+      if (!simpanan || !simpanan.id) { aturPaparan(); return; }
+      keadaan = simpanan;
+      const r = await hantarPelayan({ tindakan: 'semak', id: keadaan.id });
+      if (r.ok) {
+        keadaan.status = r.status; keadaan.penerimaan = r.penerimaan; keadaan.akuan = r.akuan; keadaan.pengesahan = r.pengesahan || '';
+        simpan();
+      }
+      senaraiMp = [...keadaan.mapel];
+      document.querySelectorAll('.mp-pilih').forEach((c) => { c.checked = senaraiMp.includes(c.value); });
+      if (senaraiMp.some((m) => !document.querySelector(`.mp-pilih[value="${m}"]`))) { $('mpLainChk').checked = true; $('mpLain').value = senaraiMp.filter((m) => !document.querySelector(`.mp-pilih[value="${m}"]`)).join(', '); }
+      $('nama').value = keadaan.nama;
+      document.querySelector(`input[name=jenis][value="${keadaan.jenis}"]`)?.setAttribute('checked', 'checked');
+      aturPaparan();
+    } catch (err) { aturPaparan(); }
+  })();
+</script>
+</body>
+</html>
