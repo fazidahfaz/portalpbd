@@ -69,8 +69,12 @@ function hantar(p) {
 
   const urlSurat = janaFail('SURAT LANTIKAN - ' + nama + ' - ' + jenis + ' - 2027', jenis, 'surat', nama);
   sh.getRange(barisId, LAJUR.FAIL_SURAT).setValue(urlSurat);
+  // Akuan dijana serentak dengan surat (bukan selepas YA)
+  const urlAkuan = janaFail('AKUAN TERIMA - ' + nama + ' - ' + jenis + ' - 2027', jenis, 'akuan', nama);
+  sh.getRange(barisId, LAJUR.FAIL_AKUAN).setValue(urlAkuan);
+  sh.getRange(barisId, LAJUR.AKUAN).setValue('AKUAN DIJANA');
 
-  return respon({ ok: true, id: barisId, status: ST.SURAT_DIJANA, penerimaan: ST.BELUM_JAWAB, fail: urlSurat, mesej: 'Surat lantikan telah dijana.' });
+  return respon({ ok: true, id: barisId, status: ST.SURAT_DIJANA, penerimaan: ST.BELUM_JAWAB, fail: urlSurat, failAkuan: urlAkuan, mesej: 'Surat lantikan dan akuan terima telah dijana.' });
 }
 
 // 2. Jawapan guru: YA atau TIDAK
@@ -82,15 +86,15 @@ function jawab(p) {
   if (jawapan === 'TIDAK') {
     rekod.sh.getRange(rekod.baris, LAJUR.STATUS).setValue(ST.TIDAK_TERIMA);
     rekod.sh.getRange(rekod.baris, LAJUR.PENERIMAAN).setValue(ST.TIDAK_TERIMA);
-    rekod.sh.getRange(rekod.baris, LAJUR.AKUAN).setValue('TIDAK DIJANA');
-    return respon({ ok: true, status: ST.TIDAK_TERIMA, penerimaan: ST.TIDAK_TERIMA, mesej: 'Status dicatat: tidak menerima pelantikan. Surat akuan terima tidak dijana.' });
+    rekod.sh.getRange(rekod.baris, LAJUR.AKUAN).setValue('TIDAK TERIMA');
+    return respon({ ok: true, status: ST.TIDAK_TERIMA, penerimaan: ST.TIDAK_TERIMA, mesej: 'Status dicatat: tidak menerima pelantikan.' });
   }
   if (jawapan === 'YA') {
-    const urlAkuan = janaFail('AKUAN TERIMA - ' + rekod.nama + ' - ' + rekod.jenis + ' - 2027', rekod.jenis, 'akuan', rekod.nama);
+    // Akuan sudah dijana semasa Hantar; ambil pautannya dari sheet
+    const urlAkuan = rekod.sh.getRange(rekod.baris, LAJUR.FAIL_AKUAN).getValue();
     rekod.sh.getRange(rekod.baris, LAJUR.STATUS).setValue(ST.MENUNGGU);
     rekod.sh.getRange(rekod.baris, LAJUR.PENERIMAAN).setValue('YA, SAYA TERIMA');
     rekod.sh.getRange(rekod.baris, LAJUR.AKUAN).setValue(ST.MENUNGGU);
-    rekod.sh.getRange(rekod.baris, LAJUR.FAIL_AKUAN).setValue(urlAkuan);
     return respon({ ok: true, status: ST.MENUNGGU, penerimaan: 'YA, SAYA TERIMA', akuan: ST.MENUNGGU, fail: urlAkuan, mesej: 'Akuan terima dijana untuk semakan.' });
   }
   return respon({ ok: false, mesej: 'Jawapan tidak sah.' });
