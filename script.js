@@ -25,6 +25,8 @@
     'kelasBelumLengkap', 'tp', 'tingkatan', 'mataPelajaran',
   ];
 
+  const WARNA_TP = ['#94a3b8', '#60a5fa', '#38bdf8', '#22c3e6', '#0ea5a4', '#16a34a'];
+
   const ANALISIS = [
     { kunci: 'keseluruhan', tajuk: 'Analisis Keseluruhan Sekolah', ikon: '🏫' },
     { kunci: 'tingkatan', tajuk: 'Analisis Mengikut Tingkatan', ikon: '🧭' },
@@ -197,12 +199,16 @@
 
   /* ---------- Dashboard ---------- */
 
-  function buatCarta(id, jenis, labels, nilai, tajuk, warna, maks) {
+  function buatCarta(id, jenis, labels, nilai, tajuk, warna, opsyen) {
     const el = $(id);
     if (!el || typeof Chart === 'undefined') return;
+    const o = opsyen || {};
 
     const skala = jenis === 'bar'
-      ? { y: { beginAtZero: true, ...(maks ? { max: maks } : {}) } }
+      ? {
+          x: { beginAtZero: true, grid: { display: o.mendatar !== true }, ...(o.maks ? { max: o.maks } : {}) },
+          y: { beginAtZero: true, grid: { display: o.mendatar === true } },
+        }
       : undefined;
 
     carta.push(new Chart(el, {
@@ -213,13 +219,19 @@
           label: tajuk,
           data: nilai,
           backgroundColor: warna,
-          borderRadius: jenis === 'bar' ? 8 : 0,
+          borderRadius: jenis === 'bar' ? 6 : 0,
+          borderWidth: jenis === 'doughnut' ? 2 : 0,
+          borderColor: '#ffffff',
         }],
       },
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        plugins: { legend: { display: jenis !== 'bar' } },
+        indexAxis: o.mendatar ? 'y' : 'x',
+        cutout: jenis === 'doughnut' ? '62%' : undefined,
+        plugins: {
+          legend: { display: jenis === 'doughnut', position: 'bottom', labels: { boxWidth: 12, padding: 14 } },
+        },
         scales: skala,
       },
     }));
@@ -232,38 +244,37 @@
     const jumlahKelas = d.kelasLengkap + d.kelasBelumLengkap;
     const peratus = jumlahKelas ? Math.round((d.kelasLengkap / jumlahKelas) * 1000) / 10 : 0;
 
-    $('st-murid').textContent = d.jumlahMurid;
+    $('st-murid').textContent = d.jumlahMurid.toLocaleString('ms-MY');
     $('st-kelas').textContent = d.jumlahKelas;
     $('st-guru').textContent = d.jumlahGuru;
     $('st-peratus').textContent = peratus + '%';
     $('st-lengkap').textContent = d.kelasLengkap;
     $('st-belum').textContent = d.kelasBelumLengkap;
-    $('progress-bar').style.width = peratus + '%';
 
-    buatCarta('chart-status', 'doughnut',
-      ['Lengkap', 'Belum lengkap'],
-      [d.kelasLengkap, d.kelasBelumLengkap],
-      'Kelas', ['#14a870', '#e89a1a']);
-
-    buatCarta('chart-tp', 'bar',
+    buatCarta('chart-tp', 'doughnut',
       Object.keys(d.tp), Object.values(d.tp),
-      'Bilangan murid', '#00b8d9');
+      'Bilangan murid', WARNA_TP);
 
     buatCarta('chart-tingkatan', 'bar',
       Object.keys(d.tingkatan), Object.values(d.tingkatan),
-      'Peratus pengisian (%)', '#13306e', 100);
+      'Peratus pengisian (%)', '#2563eb', { maks: 100 });
 
     buatCarta('chart-mata', 'bar',
       Object.keys(d.mataPelajaran), Object.values(d.mataPelajaran),
-      'Peratus pengisian (%)', '#00b8d9', 100);
+      'Peratus pengisian (%)', '#0e9fc4', { maks: 100, mendatar: true });
 
     renderSenarai(d.senaraiBelumLengkap || []);
   }
 
-  async function muatData() {
-    const badge = $('sumber-data');
-    const banner = $('demo-banner');
+  function tetapStatus(mod, teks, pesan) {
+    const label = document.querySelector('.status-label');
+    label.classList.remove('is-demo', 'is-gagal');
+    if (mod) label.classList.add(mod);
+    $('sumber-data').textContent = teks;
+    $('pesan-status').textContent = pesan;
+  }
 
+  async function muatData() {
     if (CONFIG.dataApi) {
       try {
         const res = await fetch(CONFIG.dataApi, { cache: 'no-store' });
@@ -272,21 +283,20 @@
         const tiadaMedan = WAJIB_DARI_API.filter((k) => json[k] === undefined);
         if (tiadaMedan.length) throw new Error('Medan tiada: ' + tiadaMedan.join(', '));
 
-        badge.textContent = 'Data sebenar';
-        badge.className = 'badge live';
-        banner.hidden = true;
+        $('pill-demo').hidden = true;
+        tetapStatus('', 'Data sebenar', 'Statistik diambil daripada sumber data sekolah.');
         return json;
       } catch (err) {
         console.error('Gagal memuat data sebenar:', err);
-        badge.textContent = 'Gagal muat data, papar DATA DEMO';
-        badge.className = 'badge';
+        $('pill-demo').hidden = false;
+        tetapStatus('is-gagal', 'Gagal memuat data', 'Data sebenar tidak dapat dimuat. Paparan ialah DATA DEMO.');
+        return DATA_DEMO;
       }
-    } else {
-      badge.textContent = 'DATA DEMO';
-      badge.className = 'badge';
     }
 
-    banner.hidden = false;
+    $('pill-demo').hidden = false;
+    tetapStatus('is-demo', 'Sedia digunakan',
+      'Statistik di bawah ialah ilustrasi sebelum sambungan Google Sheets/Apps Script dihubungkan.');
     return DATA_DEMO;
   }
 

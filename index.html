@@ -8,79 +8,132 @@
 </head>
 <body>
 
-  <header class="header">
-    <div class="header-inner">
-      <div class="logo" id="logo"><span>LOGO</span></div>
-      <div class="titles">
-        <h1 id="tajuk">PORTAL PBD SMK LUNAS</h1>
-        <p id="subtajuk">PENGURUSAN PENTAKSIRAN BILIK DARJAH 2026</p>
+  <!-- HERO: header + menu tabs -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="brand">
+        <div class="logo" id="logo"><span>SMKL</span></div>
+        <div class="titles">
+          <div class="title-row">
+            <h1 id="tajuk">PORTAL PBD SMK LUNAS</h1>
+            <span class="year-pill">2026</span>
+          </div>
+          <p id="subtajuk">PENGURUSAN PENTAKSIRAN BILIK DARJAH 2026</p>
+        </div>
       </div>
     </div>
-    <nav class="topnav" aria-label="Menu utama">
-      <a href="#dashboard">Dashboard</a>
-      <a href="#pengisian">Pengisian PBD</a>
-      <a href="#info">Info PBD</a>
-      <a href="#analisis">Analisis PBD</a>
+    <nav class="tabs" aria-label="Menu utama">
+      <div class="tabs-inner">
+        <a href="#dashboard" class="tab is-active">Dashboard</a>
+        <a href="#pengisian" class="tab">Pengisian PBD</a>
+        <a href="#info" class="tab">Info PBD</a>
+        <a href="#analisis" class="tab">Analisis PBD</a>
+      </div>
     </nav>
   </header>
+
+  <!-- STATUS BAR -->
+  <div class="status-bar" role="status">
+    <div class="status-bar-inner">
+      <span id="pill-demo" class="pill-demo" hidden>DATA DEMO</span>
+      <span id="pesan-status" class="pesan">Memuatkan data...</span>
+      <span class="status-label"><span class="dot"></span><span id="sumber-data">Memuatkan...</span></span>
+    </div>
+  </div>
 
   <main>
 
     <!-- 1. DASHBOARD -->
     <section id="dashboard" class="section">
       <div class="section-head">
-        <h2>Dashboard</h2>
-        <span id="sumber-data" class="badge">Memuatkan...</span>
-      </div>
-
-      <div id="demo-banner" class="demo-banner" hidden>
-        DATA DEMO. Nombor di bawah ialah contoh, bukan data sebenar. Isi CONFIG.dataApi dalam config.js untuk data sebenar.
+        <div>
+          <h2>Dashboard</h2>
+          <p class="section-sub">Ringkasan pengisian Pentaksiran Bilik Darjah 2026</p>
+        </div>
       </div>
 
       <div class="stats">
         <div class="card stat">
-          <span class="stat-ikon">🎓</span>
-          <div><p class="stat-label">Jumlah Murid</p><p class="stat-val" id="st-murid">-</p></div>
-        </div>
-        <div class="card stat">
-          <span class="stat-ikon">🏫</span>
-          <div><p class="stat-label">Jumlah Kelas</p><p class="stat-val" id="st-kelas">-</p></div>
-        </div>
-        <div class="card stat">
-          <span class="stat-ikon">👩‍🏫</span>
-          <div><p class="stat-label">Jumlah Guru</p><p class="stat-val" id="st-guru">-</p></div>
-        </div>
-        <div class="card stat">
-          <span class="stat-ikon">📊</span>
-          <div><p class="stat-label">Peratus Pengisian</p><p class="stat-val" id="st-peratus">-</p></div>
-        </div>
-      </div>
-
-      <div class="status-row">
-        <div class="card">
-          <h3>Status Pengisian PBD (mengikut kelas)</h3>
-          <p>Lengkap: <strong id="st-lengkap">-</strong> kelas &nbsp;|&nbsp; Belum lengkap: <strong id="st-belum">-</strong> kelas</p>
-          <div class="progress" role="progressbar" aria-label="Peratus pengisian">
-            <div id="progress-bar"></div>
+          <div class="stat-top">
+            <span class="stat-label">Jumlah Murid</span>
+            <span class="stat-ikon ikon-biru">👥</span>
           </div>
+          <p class="stat-val" id="st-murid">-</p>
+          <p class="stat-sub">Tingkatan 1 hingga 5</p>
         </div>
-        <div class="card">
-          <h3>Nisbah Lengkap / Belum Lengkap</h3>
-          <div class="chart-box"><canvas id="chart-status"></canvas></div>
+        <div class="card stat">
+          <div class="stat-top">
+            <span class="stat-label">Jumlah Kelas</span>
+            <span class="stat-ikon ikon-biru">🏫</span>
+          </div>
+          <p class="stat-val" id="st-kelas">-</p>
+          <p class="stat-sub">Sesi pagi dan petang</p>
+        </div>
+        <div class="card stat">
+          <div class="stat-top">
+            <span class="stat-label">Jumlah Guru</span>
+            <span class="stat-ikon ikon-biru">👩‍🏫</span>
+          </div>
+          <p class="stat-val" id="st-guru">-</p>
+          <p class="stat-sub">Guru mata pelajaran</p>
+        </div>
+        <div class="card stat">
+          <div class="stat-top">
+            <span class="stat-label">Peratus Pengisian</span>
+            <span class="stat-ikon ikon-cyan">%</span>
+          </div>
+          <p class="stat-val" id="st-peratus">-</p>
+          <p class="stat-sub">Purata keseluruhan kelas</p>
+        </div>
+        <div class="card stat">
+          <div class="stat-top">
+            <span class="stat-label">Lengkap</span>
+            <span class="stat-ikon ikon-hijau">✓</span>
+          </div>
+          <p class="stat-val nilai-hijau" id="st-lengkap">-</p>
+          <p class="stat-sub">Kelas selesai</p>
+        </div>
+        <div class="card stat">
+          <div class="stat-top">
+            <span class="stat-label">Belum Lengkap</span>
+            <span class="stat-ikon ikon-merah">!</span>
+          </div>
+          <p class="stat-val nilai-merah" id="st-belum">-</p>
+          <p class="stat-sub">Memerlukan tindakan</p>
         </div>
       </div>
 
       <div class="charts">
         <div class="card">
-          <h3>Analisis Pencapaian TP1 hingga TP6</h3>
+          <div class="card-head">
+            <div>
+              <h3>Taburan Tahap Penguasaan (TP)</h3>
+              <p class="card-sub">Bilangan murid mengikut TP1 hingga TP6</p>
+            </div>
+            <span class="chip">Keseluruhan</span>
+          </div>
           <div class="chart-box"><canvas id="chart-tp"></canvas></div>
         </div>
+
         <div class="card">
-          <h3>Mengikut Tingkatan (peratus pengisian)</h3>
+          <div class="card-head">
+            <div>
+              <h3>Status Mengikut Tingkatan</h3>
+              <p class="card-sub">Peratus pengisian lengkap</p>
+            </div>
+            <span class="chip">%</span>
+          </div>
           <div class="chart-box"><canvas id="chart-tingkatan"></canvas></div>
         </div>
+
         <div class="card wide">
-          <h3>Mengikut Mata Pelajaran (peratus pengisian)</h3>
+          <div class="card-head">
+            <div>
+              <h3>Status Mengikut Mata Pelajaran</h3>
+              <p class="card-sub">Peratus pengisian lengkap bagi setiap mata pelajaran</p>
+            </div>
+            <span class="chip">%</span>
+          </div>
           <div class="chart-box"><canvas id="chart-mata"></canvas></div>
         </div>
       </div>
@@ -88,25 +141,30 @@
 
     <!-- MENU UTAMA -->
     <section id="menu" class="section">
-      <div class="section-head"><h2>Menu Utama</h2></div>
+      <div class="section-head">
+        <div>
+          <h2>Menu Utama</h2>
+          <p class="section-sub">Pilih modul yang ingin dibuka</p>
+        </div>
+      </div>
       <div class="menu-grid">
         <a class="menu-card" href="#dashboard">
-          <span class="ikon">📊</span>
+          <span class="menu-ikon">📊</span>
           <strong>DASHBOARD</strong>
           <span class="ket">Ringkasan pengisian dan statistik</span>
         </a>
         <a class="menu-card" href="#pengisian">
-          <span class="ikon">✏️</span>
+          <span class="menu-ikon">✏️</span>
           <strong>PENGISIAN PBD</strong>
           <span class="ket">Sistem pengisian PBD sedia ada</span>
         </a>
         <a class="menu-card" href="#info">
-          <span class="ikon">📁</span>
+          <span class="menu-ikon">📁</span>
           <strong>INFO PBD</strong>
           <span class="ket">Pengurusan, penjaminan mutu dan pelaporan</span>
         </a>
         <a class="menu-card" href="#analisis">
-          <span class="ikon">📈</span>
+          <span class="menu-ikon">📈</span>
           <strong>ANALISIS PBD</strong>
           <span class="ket">Analisis dan laporan keseluruhan</span>
         </a>
@@ -115,29 +173,49 @@
 
     <!-- 2. PENGISIAN PBD -->
     <section id="pengisian" class="section">
-      <div class="section-head"><h2>Pengisian PBD</h2></div>
+      <div class="section-head">
+        <div>
+          <h2>Pengisian PBD</h2>
+          <p class="section-sub">Hubungan terus ke sistem pengisian sedia ada</p>
+        </div>
+      </div>
       <div class="card pengisian-card">
-        <span class="stat-ikon big">✏️</span>
+        <span class="menu-ikon besar">✏️</span>
         <h3>Sistem Pengisian PBD</h3>
-        <p>Menghubungkan anda kepada sistem pengisian PBD sedia ada. Data dan Apps Script tidak diubah.</p>
-        <a id="btn-sistem" class="btn btn-aksen btn-besar" href="#">BUKA SISTEM</a>
+        <p>Data dan Apps Script sedia ada tidak diubah.</p>
+        <a id="btn-sistem" class="btn btn-primer btn-besar" href="#">BUKA SISTEM</a>
       </div>
     </section>
 
     <!-- 3. INFO PBD -->
     <section id="info" class="section">
-      <div class="section-head"><h2>Info PBD</h2></div>
+      <div class="section-head">
+        <div>
+          <h2>Info PBD</h2>
+          <p class="section-sub">Dokumen pengurusan, penjaminan mutu dan pelaporan</p>
+        </div>
+      </div>
       <div id="info-kategori" class="kategori-grid"></div>
     </section>
 
     <!-- 4. ANALISIS PBD -->
     <section id="analisis" class="section">
-      <div class="section-head"><h2>Analisis PBD</h2></div>
+      <div class="section-head">
+        <div>
+          <h2>Analisis PBD</h2>
+          <p class="section-sub">Pautan analisis dan senarai tindakan</p>
+        </div>
+      </div>
 
       <div id="analisis-pautan" class="link-grid"></div>
 
       <div class="card">
-        <h3>Senarai Kelas Belum Lengkap</h3>
+        <div class="card-head">
+          <div>
+            <h3>Senarai Kelas Belum Lengkap</h3>
+            <p class="card-sub">Kelas yang memerlukan tindakan segera</p>
+          </div>
+        </div>
         <div class="table-wrap">
           <table id="senarai-belum">
             <thead>
