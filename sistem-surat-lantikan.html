@@ -282,6 +282,12 @@
     <div style="margin-top:10px"><button type="button" class="btn btn-kecil" id="btnMula">Mula semula</button></div>
   </section>
 
+  <!-- SURAT LANTIKAN -->
+  <section class="kad hidden" id="bahagian-surat">
+    <span class="tag">SURAT LANTIKAN</span>
+    <div id="pratonton-surat"></div>
+  </section>
+
   <!-- MODUL 3: PENGESAHAN PENERIMAAN -->
   <section class="kad soalan hidden" id="bahagian-soalan">
     <h3>ADAKAH ANDA MENERIMA PELANTIKAN INI?</h3>
@@ -294,12 +300,6 @@
   <!-- TIDAK TERIMA -->
   <section class="kad hidden" id="bahagian-tidak">
     <div class="mesej ralat" style="display:block">Status dicatat: <b>TIDAK TERIMA</b>. Surat akuan terima tidak dijana.</div>
-  </section>
-
-  <!-- SURAT LANTIKAN -->
-  <section class="kad hidden" id="bahagian-surat">
-    <span class="tag">SURAT LANTIKAN</span>
-    <div id="pratonton-surat"></div>
   </section>
 
   <!-- MODUL 4: AKUAN TERIMA -->
@@ -453,7 +453,7 @@
     $('bahagian-surat').classList.toggle('hidden', !ada);
     $('bahagian-soalan').classList.toggle('hidden', !(ada && (s === 'SURAT LANTIKAN DIJANA' || s === 'BELUM MEMBERI JAWAPAN')));
     $('bahagian-tidak').classList.toggle('hidden', s !== 'TIDAK TERIMA');
-    const adaAkuan = ada && !!keadaan.failAkuan && s !== 'TIDAK TERIMA';
+    const adaAkuan = ada && (s === 'MENUNGGU AKUAN TERIMA' || s === 'SETUJU / DISAHKAN') && !!keadaan.failAkuan;
     $('bahagian-akuan').classList.toggle('hidden', !adaAkuan);
     $('bahagian-pengesahan').classList.toggle('hidden', s !== 'MENUNGGU AKUAN TERIMA');
     $('bahagian-tindakan').classList.toggle('hidden', s !== 'SETUJU / DISAHKAN');

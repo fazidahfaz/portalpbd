@@ -69,12 +69,8 @@ function hantar(p) {
 
   const urlSurat = janaFail('SURAT LANTIKAN - ' + nama + ' - ' + jenis + ' - 2027', jenis, 'surat', nama);
   sh.getRange(barisId, LAJUR.FAIL_SURAT).setValue(urlSurat);
-  // Akuan dijana serentak dengan surat (bukan selepas YA)
-  const urlAkuan = janaFail('AKUAN TERIMA - ' + nama + ' - ' + jenis + ' - 2027', jenis, 'akuan', nama);
-  sh.getRange(barisId, LAJUR.FAIL_AKUAN).setValue(urlAkuan);
-  sh.getRange(barisId, LAJUR.AKUAN).setValue('AKUAN DIJANA');
-
-  return respon({ ok: true, id: barisId, status: ST.SURAT_DIJANA, penerimaan: ST.BELUM_JAWAB, fail: urlSurat, failAkuan: urlAkuan, mesej: 'Surat lantikan dan akuan terima telah dijana.' });
+  // Akuan dijana selepas guru menekan YA (lihat jawab)
+  return respon({ ok: true, id: barisId, status: ST.SURAT_DIJANA, penerimaan: ST.BELUM_JAWAB, fail: urlSurat, failAkuan: '', mesej: 'Surat lantikan telah dijana.' });
 }
 
 // 2. Jawapan guru: YA atau TIDAK
@@ -90,8 +86,14 @@ function jawab(p) {
     return respon({ ok: true, status: ST.TIDAK_TERIMA, penerimaan: ST.TIDAK_TERIMA, mesej: 'Status dicatat: tidak menerima pelantikan.' });
   }
   if (jawapan === 'YA') {
-    // Akuan sudah dijana semasa Hantar; ambil pautannya dari sheet
-    const urlAkuan = rekod.sh.getRange(rekod.baris, LAJUR.FAIL_AKUAN).getValue();
+    // Jana akuan terima hanya sekali, selepas YA (elak fail berganda)
+    let urlAkuan = rekod.sh.getRange(rekod.baris, LAJUR.FAIL_AKUAN).getValue();
+    if (!urlAkuan) {
+      const nama = rekod.sh.getRange(rekod.baris, LAJUR.NAMA).getValue();
+      const jenis = rekod.sh.getRange(rekod.baris, LAJUR.JENIS).getValue();
+      urlAkuan = janaFail('AKUAN TERIMA - ' + nama + ' - ' + jenis + ' - 2027', jenis, 'akuan', nama);
+      rekod.sh.getRange(rekod.baris, LAJUR.FAIL_AKUAN).setValue(urlAkuan);
+    }
     rekod.sh.getRange(rekod.baris, LAJUR.STATUS).setValue(ST.MENUNGGU);
     rekod.sh.getRange(rekod.baris, LAJUR.PENERIMAAN).setValue('YA, SAYA TERIMA');
     rekod.sh.getRange(rekod.baris, LAJUR.AKUAN).setValue(ST.MENUNGGU);
