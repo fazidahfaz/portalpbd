@@ -88,6 +88,32 @@
 
   /* ---------- Pengisian PBD ---------- */
 
+  // Carta organisasi: jawatan sahaja, dibina daripada config.js.
+  function renderCarta() {
+    const { tajuk, baris } = CONFIG.cartaOrganisasi;
+    $('carta-tajuk').textContent = tajuk;
+    const wrap = $('carta-org');
+    wrap.innerHTML = '';
+
+    baris.forEach((kumpulan) => {
+      const row = document.createElement('div');
+      row.className = 'org-row';
+      kumpulan.forEach((kotak) => {
+        const box = document.createElement('div');
+        box.className = 'org-box' + (kotak.utama ? ' org-utama' : '');
+        const label = document.createElement('span');
+        label.className = 'org-label';
+        label.textContent = kotak.label;
+        const jw = document.createElement('strong');
+        jw.className = 'org-jawatan';
+        jw.textContent = kotak.jawatan;
+        box.append(label, jw);
+        row.appendChild(box);
+      });
+      wrap.appendChild(row);
+    });
+  }
+
   function renderPengisian() {
     setPautan($('btn-sistem'), CONFIG.pengisian.bukaSistem, 'Buka Sistem Pengisian PBD');
     setPautan($('btn-buku-panduan'), CONFIG.bukuPanduan, 'Buka Buku Panduan PBD');
@@ -372,6 +398,7 @@
     renderPengisian();
     renderInfo();
     renderAnalisisPautan();
+    renderCarta();
     const data = await muatData();
     renderDashboard(data);
   }

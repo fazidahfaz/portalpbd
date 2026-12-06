@@ -22,6 +22,35 @@ const CONFIG = {
     bukaSistem: '',
   },
 
+  // Carta Organisasi Jawatankuasa PBD 2026 (jawatan sahaja, tiada nama)
+  cartaOrganisasi: {
+    tajuk: 'CARTA ORGANISASI JAWATANKUASA PENTAKSIRAN BILIK DARJAH (PBD) 2026',
+    baris: [
+      [{ label: 'PENGERUSI', jawatan: 'Pengetua', utama: true }],
+      [{ label: 'TIMBALAN PENGERUSI', jawatan: 'Penolong Kanan Pentadbiran' }],
+      [
+        { label: 'NAIB PENGERUSI I', jawatan: 'Penolong Kanan Hal Ehwal Murid' },
+        { label: 'NAIB PENGERUSI II', jawatan: 'Penolong Kanan Kokurikulum' },
+        { label: 'NAIB PENGERUSI III', jawatan: 'Penolong Kanan Petang' },
+        { label: 'NAIB PENGERUSI IV', jawatan: 'Penolong Kanan Pendidikan Khas' },
+      ],
+      [
+        { label: 'JAMINAN KUALITI', jawatan: 'Guru Kanan Bahasa (Pemantauan)' },
+        { label: 'JAMINAN KUALITI', jawatan: 'Guru Kanan Kemanusiaan (Penyelarasan)' },
+        { label: 'JAMINAN KUALITI', jawatan: 'Guru Kanan Sains dan Matematik (Pementoran)' },
+        { label: 'JAMINAN KUALITI', jawatan: 'Guru Kanan Teknik Vokasional (Pengesanan)' },
+      ],
+      [
+        { label: 'SETIAUSAHA', jawatan: 'Setiausaha I' },
+        { label: 'PENOLONG', jawatan: 'Penolong Setiausaha I' },
+      ],
+      [
+        { label: 'SETIAUSAHA', jawatan: 'Setiausaha II' },
+        { label: 'PENOLONG', jawatan: 'Penolong Setiausaha II' },
+      ],
+    ],
+  },
+
   // Buku Panduan Pelaksanaan PBD (Canva rasmi)
   bukuPanduan: 'https://smkl.my.canva.site/pbd-smkl/panduan-pelaksanaan-pbd',
 

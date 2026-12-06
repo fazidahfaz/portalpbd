@@ -454,6 +454,41 @@ tbody tr:hover td { background: #f8fbff; }
 .panduan-blok .blok-teks { margin-bottom: 0; }
 .panduan-blok .btn-besar { flex: 0 0 auto; }
 
+/* ---------- CARTA ORGANISASI ---------- */
+.org { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 18px; }
+.org-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; position: relative; }
+.org-row + .org-row::before {
+  content: "";
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  width: 2px;
+  height: 14px;
+  background: var(--sempadan);
+}
+.org-box {
+  min-width: 190px;
+  max-width: 240px;
+  flex: 1 1 190px;
+  text-align: center;
+  background: #f8fafc;
+  border: 1px solid var(--sempadan);
+  border-top: 3px solid var(--cyan);
+  border-radius: 12px;
+  padding: 12px 14px;
+}
+.org-utama {
+  background: linear-gradient(135deg, var(--navy-2), #0e7fa0);
+  border-color: transparent;
+  border-top-color: var(--cyan);
+  color: #fff;
+  min-width: 260px;
+}
+.org-label { display: block; font-size: 11px; font-weight: 700; letter-spacing: 0.6px; color: var(--muted); }
+.org-utama .org-label { color: #9de7f5; }
+.org-jawatan { display: block; font-size: 13.5px; color: var(--navy); margin-top: 3px; }
+.org-utama .org-jawatan { color: #fff; font-size: 15px; }
+
 /* ---------- INFO: RINGKASAN, CARIAN, TAPISAN ---------- */
 .info-ringkasan {
   display: grid;
