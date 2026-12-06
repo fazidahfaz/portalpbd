@@ -376,7 +376,9 @@ tbody tr:hover td { background: #f8fbff; }
 
 /* ---------- UTAMA: SAMBUTAN & BLOK INFORMASI ---------- */
 .welcome {
-  background: linear-gradient(135deg, #0b1f4b 0%, #123473 60%, #0b6f8f 100%);
+  background:
+    linear-gradient(135deg, rgba(11, 31, 75, 0.82) 0%, rgba(18, 52, 115, 0.72) 60%, rgba(11, 111, 143, 0.6) 100%),
+    url('assets/gambar-sekolah.jpg') center 35% / cover no-repeat;
   color: #fff;
   border-radius: 18px;
   padding: 36px 32px;
