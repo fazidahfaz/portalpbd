@@ -793,3 +793,8 @@ footer { font-size: 12px; }
 .tugasan-list li { text-decoration: underline; }
 .uasa-carta { width: min(100%, 420px); }
 .tugasan-blok { margin-top: 0; margin-bottom: 10px; }
+
+/* Garisan tengah bersambung melalui baris yang ada bilangan kotak genap */
+@media (min-width: 561px) {
+  .org-row:not(:last-child) { background: linear-gradient(#0b6f8f, #0b6f8f) center / 3px 100% no-repeat; }
+}
