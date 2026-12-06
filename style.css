@@ -7,7 +7,7 @@
   --merah: #dc2626;
   --amber: #d97706;
   --putih: #ffffff;
-  --bg: #f1f5fb;
+  --bg: #e9f9ef;
   --teks: #0f172a;
   --muted: #64748b;
   --sempadan: #e2e8f0;
@@ -378,7 +378,7 @@ tbody tr:hover td { background: #f8fbff; }
 .welcome {
   background:
     linear-gradient(135deg, rgba(11, 31, 75, 0.82) 0%, rgba(18, 52, 115, 0.72) 60%, rgba(11, 111, 143, 0.6) 100%),
-    url('assets/gambar-sekolah.jpg') center 35% / cover no-repeat;
+    url('assets/gambar-sekolah.jpg') center bottom / 58% auto no-repeat #0b1f4b;
   color: #fff;
   border-radius: 18px;
   padding: 36px 32px;
@@ -459,14 +459,17 @@ tbody tr:hover td { background: #f8fbff; }
 /* ---------- CARTA ORGANISASI ---------- */
 .org { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 18px; }
 .org-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; position: relative; }
+.org-row + .org-row { margin-top: 18px; }
 .org-row + .org-row::before {
   content: "";
   position: absolute;
-  top: -14px;
+  top: -18px;
   left: 50%;
-  width: 2px;
-  height: 14px;
-  background: var(--sempadan);
+  transform: translateX(-50%);
+  width: 3px;
+  height: 18px;
+  border-radius: 2px;
+  background: #0b6f8f;
 }
 .org-box {
   min-width: 190px;
@@ -662,4 +665,101 @@ footer { font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* Nama pegawai dalam carta */
+.org-nama { display: block; font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+/* Paparan telefon: kecilkan sedikit */
+@media (max-width: 560px) { body { zoom: 0.9; } }
+
+.org-utama .org-nama { color: #fff; }
+
+/* Garisan melintang penyambung antara baris carta */
+.org-row + .org-row::after {
+  content: "";
+  position: absolute;
+  top: -18px;
+  left: 95px;
+  right: 95px;
+  height: 3px;
+  border-radius: 2px;
+  background: #0b6f8f;
+}
+
+/* Setiap kotak disambung ke garisan melintang di atasnya */
+.org-box { position: relative; }
+.org-row + .org-row .org-box::before {
+  content: "";
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 3px;
+  height: 18px;
+  border-radius: 2px;
+  background: #0b6f8f;
+}
+
+/* ---------- Carta organisasi: aliran kemas ---------- */
+.org-row {
+  width: fit-content;
+  max-width: 100%;
+  margin-left: auto;
+  margin-right: auto;
+  gap: 16px;
+}
+.org-box {
+  flex: 0 0 200px;
+  min-width: 200px;
+  max-width: 200px;
+  position: relative;
+}
+.org-utama {
+  flex: 0 0 260px;
+  min-width: 260px;
+  max-width: 260px;
+}
+.org-row + .org-row::before {
+  top: -18px;
+  height: 18px;
+  width: 3px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.org-row + .org-row::after {
+  left: 100px;
+  right: 100px;
+  top: -18px;
+  height: 3px;
+}
+.org-row:has(> .org-box:only-child)::after { display: none; }
+.org-row + .org-row .org-box::before {
+  top: -18px;
+  height: 18px;
+  width: 3px;
+}
+@media (max-width: 560px) {
+  .org-row { width: 100%; gap: 10px; }
+  .org-box, .org-utama { flex: 1 1 130px; min-width: 0; max-width: none; }
+  .org-row + .org-row::before,
+  .org-row + .org-row::after,
+  .org-row + .org-row .org-box::before { display: none; }
+}
+
+/* Naib Pengerusi kekal sebaris di skrin desktop */
+.org-box { flex: 0 0 180px; min-width: 180px; max-width: 180px; }
+.org-row { gap: 28px; }
+.org-row + .org-row::after { left: 90px; right: 90px; }
+@media (min-width: 561px) {
+  .org-row { flex-wrap: nowrap; }
+}
+
+/* Sambungan menegak tanpa jurang antara baris */
+.org { gap: 0; }
+.org-row + .org-row { margin-top: 30px; }
+.org-row + .org-row::before { top: -30px; height: 30px; }
+
+@media (max-width: 560px) {
+  .org-row { gap: 10px; }
 }

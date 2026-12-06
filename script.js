@@ -108,6 +108,12 @@
         jw.className = 'org-jawatan';
         jw.textContent = kotak.jawatan;
         box.append(label, jw);
+        if (kotak.nama) {
+          const nm = document.createElement('span');
+          nm.className = 'org-nama';
+          nm.textContent = kotak.nama;
+          box.appendChild(nm);
+        }
         row.appendChild(box);
       });
       wrap.appendChild(row);
