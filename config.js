@@ -72,7 +72,7 @@ const CONFIG = {
     {
       kategori: 'A. PENGURUSAN PBD',
       dokumen: [
-        { no: '01', nama: 'Surat Lantikan', ikon: '📄', lihat: '', muatTurun: '' },
+        { no: '01', nama: 'Surat Lantikan', ikon: '📄', lihat: 'https://claude.ai/artifact/6wvMz2GSBgw6vvY1koN5yk', muatTurun: '' },
         { no: '02', nama: 'Carta Organisasi', ikon: '🗂️', lihat: '', muatTurun: '' },
         { no: '03', nama: 'Takwim PBD', ikon: '🗓️', lihat: '', muatTurun: '' },
       ],

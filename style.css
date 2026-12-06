@@ -791,3 +791,5 @@ footer { font-size: 12px; }
 .tugasan-blok { display: block; text-decoration: none; color: inherit; cursor: pointer; }
 .tugasan-blok:hover { box-shadow: 0 8px 22px rgba(11,31,75,.15); }
 .tugasan-list li { text-decoration: underline; }
+.uasa-carta { width: min(100%, 420px); }
+.tugasan-blok { margin-top: 0; margin-bottom: 10px; }
