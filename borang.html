@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Borang Surat Lantikan PBD 2027</title>
+<style>
+  :root { --navy:#0b1f4b; --navy2:#123473; --cyan:#22c3e6; --hijau:#10b981; --kuning:#f59e0b; --bg:#eef6fb; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family:"Segoe UI", system-ui, Arial, sans-serif; background:var(--bg); color:#0f172a; }
+  header { background:linear-gradient(135deg,var(--navy),var(--navy2) 60%,#0e7fa0); color:#fff; padding:22px 20px; text-align:center; }
+  header h1 { margin:0; font-size:20px; letter-spacing:.3px; }
+  header p { margin:6px 0 0; font-size:13px; color:#bfeaf6; }
+  main { max-width:620px; margin:20px auto; padding:0 14px 40px; }
+  .kad { background:#fff; border-radius:14px; box-shadow:0 4px 18px rgba(11,31,75,.08); padding:20px; margin-bottom:16px; border-top:4px solid var(--cyan); }
+  .kad h2 { margin:0 0 4px; font-size:15px; color:var(--navy); }
+  .kad small { color:#64748b; font-size:12px; }
+  label { display:block; font-size:13px; font-weight:600; margin:14px 0 6px; color:var(--navy); }
+  input[type=text], select { width:100%; padding:11px 12px; font-size:14px; border:1.5px solid #cbd5e1; border-radius:10px; background:#fff; font-family:inherit; }
+  input:focus, select:focus { outline:none; border-color:var(--cyan); box-shadow:0 0 0 3px rgba(34,195,230,.2); }
+  .pilihan { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .pilihan label.kotak { margin:0; font-weight:600; border:1.5px solid #cbd5e1; border-radius:12px; padding:12px; cursor:pointer; display:flex; gap:10px; align-items:flex-start; }
+  .pilihan label.kotak input { margin-top:3px; accent-color:var(--navy); }
+  .pilihan label.kotak:has(input:checked) { border-color:var(--cyan); background:#ecfbff; }
+  .pilihan .ket { display:block; font-size:12px; color:#64748b; font-weight:400; margin-top:2px; }
+  .mapel-baris { display:flex; gap:8px; margin-bottom:8px; }
+  .mapel-baris input { flex:1; }
+  .btn-kecil { border:0; border-radius:10px; padding:0 14px; background:#e0f7fd; color:var(--navy); font-weight:700; cursor:pointer; }
+  .btn-hapus { background:#fee2e2; color:#b91c1c; }
+  .btn-utama { width:100%; margin-top:10px; padding:14px; border:0; border-radius:12px; background:linear-gradient(90deg,var(--navy),#0e7fa0); color:#fff; font-size:15px; font-weight:700; cursor:pointer; }
+  .btn-utama:disabled { opacity:.6; cursor:wait; }
+  .mesej { margin-top:14px; padding:12px 14px; border-radius:10px; font-size:14px; display:none; }
+  .mesej.ok { display:block; background:#d1fae5; color:#065f46; border-left:4px solid var(--hijau); }
+  .mesej.ralat { display:block; background:#fee2e2; color:#7f1d1d; border-left:4px solid #dc2626; }
+  .nota { font-size:12px; color:#64748b; margin-top:8px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📝 Borang Surat Lantikan PBD 2027</h1>
+  <p>SMK Lunas · Isi maklumat anda dengan betul</p>
+</header>
+
+<main>
+  <form id="borang" autocomplete="off">
+
+    <div class="kad">
+      <h2>1. Jenis Borang</h2>
+      <small>Pilih satu sahaja</small>
+      <div class="pilihan" style="margin-top:10px;">
+        <label class="kotak"><input type="radio" name="jenis" value="Pentaksir" checked>
+          <span>👩‍🏫 Pentaksir<span class="ket">Untuk semua guru</span></span></label>
+        <label class="kotak"><input type="radio" name="jenis" value="Ketua Pentaksir">
+          <span>⭐ Ketua Pentaksir<span class="ket">Untuk Ketua Panitia</span></span></label>
+      </div>
+    </div>
+
+    <div class="kad">
+      <h2>2. Maklumat Guru</h2>
+      <label for="nama">Nama penuh</label>
+      <input type="text" id="nama" list="senarai" placeholder="Taip atau pilih nama" required>
+      <datalist id="senarai">
+        <option value="Adzlina binti Adnan">
+        <option value="Ahmad Zamri bin Omar">
+        <option value="Amirah Az Zahra binti Ahmad Fuad">
+        <option value="Anas bin Abdullah">
+        <option value="Azmi bin Razak">
+        <option value="Baladevar A/L Jayaraman">
+        <option value="Banumathy a/p Muniandy">
+        <option value="Chandrasekaran A/L Ramasamy">
+        <option value="Emellia binti Md Dazali">
+        <option value="Faizul bin Ahmad">
+        <option value="Fazidah binti Zainal Abidin">
+        <option value="Gustina binti Harun">
+        <option value="Haikal Zannoun binti Mohammad Tasnim">
+        <option value="Halifah binti Kasim">
+        <option value="Halimatun Sa'adiah binti Mohd Akhir">
+        <option value="Halimatun Saadiah binti Hasan">
+        <option value="Hamidah binti Ibrahim">
+        <option value="Izzah Nabilah binti Abdul Ghani">
+        <option value="Izzati Amira binti Ishak @ Isaak">
+        <option value="Junainah binti Hussin">
+        <option value="Kamala Devi A/P Ponniah">
+        <option value="Khaw Nilavani">
+        <option value="Ku Rohaida binti Ku Shafie">
+        <option value="Latifah binti Ahmad">
+        <option value="Lim Guat Ling">
+        <option value="Masnizatul Aziah binti Abu Mansor">
+        <option value="Mohamad Norain bin Che Aad @ Che Saad">
+        <option value="Mohd Faquan bin Khalid">
+        <option value="Mohd Fitri bin Othman">
+        <option value="Mohd Saiful bin Azmi">
+        <option value="Mohd Sani bin Abu Bakar">
+        <option value="Monalizaa binti Ghazali">
+        <option value="Muhamad Arif Khairuddin bin Abd Aziz">
+        <option value="Muhamad Zaki bin Rajali@Ghazali">
+        <option value="Muhammad Haniff bin Roslam">
+        <option value="Muhammad Khirul Safiq bin Md Said">
+        <option value="Muhammad Luqmanulhakeem bin Jamaluddin">
+        <option value="Muhammad Muhafiz bin Hulaimi">
+        <option value="Muneswari A/P Kanagaraj">
+        <option value="Muzrika binti Sakri">
+        <option value="Noor A'mirah binti Daman Huri">
+        <option value="Noor Ainil Munirah binti Faizol">
+        <option value="Noor Amirah binti Rosli">
+        <option value="Noor Aribah binti Mohd Yusoff">
+        <option value="Noor Shahirah Idayu binti Hashim">
+        <option value="Noor Shamila binti Abdul Khadir">
+        <option value="Nor Adlina binti Ali">
+        <option value="Nor Liza binti Seman">
+        <option value="Nor Zanariyah binti Ahmad">
+        <option value="Norehan binti Che Hamid">
+        <option value="Norhusma binti Harun">
+        <option value="Norizam Azwani binti Abu Yaziz">
+        <option value="Norshahida binti Mohd Sokri">
+        <option value="Norsyabina binti Seeni Mohamed">
+        <option value="Nur Amalina binti Rahmad Syah">
+        <option value="Nur Azwa binti Muhamad Yusof">
+        <option value="Nur Fatin Aisyah binti Abdul Rahim">
+        <option value="Nur Fazira binti Mohd Yusof">
+        <option value="Nur Hamizah binti Hamidon">
+        <option value="Nur Hidayah binti Abd. Rahman">
+        <option value="Nur Khairul Husna binti Ismail">
+        <option value="Nur Syamimi binti Muhamed Bustaman">
+        <option value="Nur Zulaika Atiqah binti Muhamad Zamani">
+        <option value="Nurashikin binti Zahari">
+        <option value="Nurfarah Dina binti Tajudin">
+        <option value="Nurmiati binti Muhd Nursyah">
+        <option value="Nurul Aina binti Mohamad Zaini">
+        <option value="Nurul Hafiza binti Mustafa">
+        <option value="Nurul Izzah binti Mat Sahak">
+        <option value="Nurul Shuhada binti Md Isa">
+        <option value="Ong Nyin San">
+        <option value="Peterus Anak Mun">
+        <option value="Rafie bin Ahmad Kanafian">
+        <option value="Rahimah binti Abdul Rahim">
+        <option value="Ramani Yama A/P Apparao">
+        <option value="Ranjiny A/P Balakrishnan">
+        <option value="Rashidah binti Othman">
+        <option value="Ravanan A/L Jayaguru">
+        <option value="Rizal Fahmi bin Roshidi">
+        <option value="Rohani binti Ahamad">
+        <option value="Roslan bin Hasan">
+        <option value="Rosmaria binti Awang Hamat">
+        <option value="Santhi A/P Pentiah">
+        <option value="Shafinas binti Ibrahim">
+        <option value="Siti Aishah binti Mohd Zin">
+        <option value="Siti Amira binti Tajudin">
+        <option value="Siti Haryati binti Idris">
+        <option value="Siti Khalijah binti Abu Kasim">
+        <option value="Siti Norayu binti Ismail">
+        <option value="Siti Nurshafiqa binti Aminudin">
+        <option value="Siti Salmah binti Samsudin">
+        <option value="Sivanesvari A/P Subramaniam">
+        <option value="Suryati binti Ratim">
+        <option value="Syakriah binti Ishak">
+        <option value="Tamil Malar A/P Pachaiyapan">
+        <option value="Tang Soo Yee">
+        <option value="Tuanpah Nor Salwa bt Sharif Abdul Aziz">
+        <option value="Ummi Umairoh binti Othman">
+        <option value="Wan Affaizi bin Wan Ahmad">
+        <option value="Yahaya bin Yaakob">
+        <option value="Yusof bin Salleh">
+        <option value="Zahrah binti Mat">
+        <option value="Zuraida binti Mat Desa">
+      </datalist>
+
+    </div>
+
+    <div class="kad">
+      <h2>3. Mata Pelajaran</h2>
+      <small>Isi satu atau lebih mata pelajaran</small>
+      <div id="senaraiMapel" style="margin-top:10px;"></div>
+      <button type="button" class="btn-kecil" id="tambahMapel" style="padding:10px 14px;margin-top:4px;">+ Tambah mata pelajaran</button>
+    </div>
+
+    <button type="submit" class="btn-utama" id="hantar">✅ Hantar</button>
+    <div class="mesej" id="mesej"></div>
+    <p class="nota">Maklumat anda hanya digunakan untuk menjana surat lantikan PBD 2027.</p>
+  </form>
+</main>
+
+<script>
+  // Tampal URL web app Apps Script di sini selepas deploy
+  const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwmnJupoNqFiHbDq2rztml3VMWd0GQnYNgmzQkSdk-XLq08Y9-nu_ODSFfH77jgE0WjfA/exec';
+
+  const senaraiMapel = document.getElementById('senaraiMapel');
+
+  function tambahBaris(nilai = '') {
+    const baris = document.createElement('div');
+    baris.className = 'mapel-baris';
+    const input = document.createElement('input');
+    input.type = 'text';
+    input.placeholder = 'Nama mata pelajaran';
+    input.value = nilai;
+    input.className = 'mapel-input';
+    const hapus = document.createElement('button');
+    hapus.type = 'button';
+    hapus.className = 'btn-kecil btn-hapus';
+    hapus.textContent = '✕';
+    hapus.addEventListener('click', () => {
+      if (senaraiMapel.querySelectorAll('.mapel-baris').length > 1) baris.remove();
+    });
+    baris.append(input, hapus);
+    senaraiMapel.appendChild(baris);
+    return input;
+  }
+
+  tambahBaris();
+  document.getElementById('tambahMapel').addEventListener('click', () => tambahBaris().focus());
+
+  function papar(jenis, teks) {
+    const m = document.getElementById('mesej');
+    m.className = 'mesej ' + jenis;
+    m.textContent = teks;
+  }
+
+  document.getElementById('borang').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById('hantar');
+    const nama = document.getElementById('nama').value.trim();
+    const jenis = document.querySelector('input[name=jenis]:checked').value;
+    const mapel = [...document.querySelectorAll('.mapel-input')].map((i) => i.value.trim()).filter(Boolean);
+
+    if (!nama || mapel.length === 0) {
+      papar('ralat', 'Sila lengkapkan nama dan sekurang-kurangnya satu mata pelajaran.');
+      return;
+    }
+    if (APPS_SCRIPT_URL.startsWith('TAMPAL')) {
+      papar('ralat', 'URL Apps Script belum dimasukkan dalam borang.');
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Menghantar...';
+    try {
+      const data = new URLSearchParams({ nama, jenis, mapel: JSON.stringify(mapel) });
+      const res = await fetch(APPS_SCRIPT_URL, { method: 'POST', body: data });
+      const hasil = await res.json();
+      if (hasil.ok) {
+        papar('ok', 'Terima kasih! Maklumat anda telah diterima dan surat sedang dijana.');
+        e.target.reset();
+        senaraiMapel.innerHTML = '';
+        tambahBaris();
+      } else {
+        papar('ralat', hasil.mesej || 'Berlaku ralat. Sila cuba lagi.');
+      }
+    } catch (err) {
+      papar('ralat', 'Tidak dapat menghantar. Semak sambungan internet dan cuba lagi.');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✅ Hantar';
+    }
+  });
+</script>
+</body>
+</html>
