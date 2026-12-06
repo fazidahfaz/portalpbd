@@ -6,8 +6,8 @@
 const CONFIG = {
   namaSekolah: 'SMK Lunas',
   tajuk: 'PORTAL PBD SMK LUNAS',
-  subtajuk: 'PENGURUSAN PENTAKSIRAN BILIK DARJAH 2026',
-  tahun: '2026',
+  subtajuk: 'PENGURUSAN PENTAKSIRAN BILIK DARJAH 2027',
+  tahun: '2027',
 
   // Logo rasmi sekolah: laluan fail (contoh 'assets/logo.png') atau URL.
   // Kosong = kotak 'LOGO' sementara.
@@ -22,9 +22,9 @@ const CONFIG = {
     bukaSistem: '',
   },
 
-  // Carta Organisasi Jawatankuasa PBD 2026 (jawatan sahaja, tiada nama)
+  // Carta Organisasi Jawatankuasa PBD 2027 (jawatan sahaja, tiada nama)
   cartaOrganisasi: {
-    tajuk: 'CARTA ORGANISASI JAWATANKUASA PENTAKSIRAN BILIK DARJAH (PBD) 2026',
+    tajuk: 'CARTA ORGANISASI JAWATANKUASA PENTAKSIRAN BILIK DARJAH (PBD) 2027',
     baris: [
       [{ label: 'PENGERUSI', jawatan: 'Pengetua', utama: true }],
       [{ label: 'TIMBALAN PENGERUSI', jawatan: 'Penolong Kanan Pentadbiran' }],
