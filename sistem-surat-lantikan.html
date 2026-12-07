@@ -167,6 +167,20 @@
   main > .kad iframe { box-shadow:0 6px 16px rgba(0,0,0,.15); border:8px solid #fff !important; border-radius:2px !important; }
   @media (max-width:860px) { main > .kad { transform:none !important; } }
   @media print { main > .kad { transform:none !important; } main > .kad::before { display:none; } }
+
+  /* ===== Partition: label langkah dan garis pemisah setiap bahagian ===== */
+  main > .kad { padding-top:46px !important; }
+  main > .kad::after { position:absolute; top:12px; left:18px; right:18px; padding-bottom:8px;
+    border-bottom:2px dashed rgba(20,43,77,.25); font-size:12px; font-weight:800; letter-spacing:1px; color:#142B4D; }
+  #bahagian-borang::after { content:"LANGKAH 1 · BORANG LANTIKAN"; }
+  #bahagian-status::after { content:"STATUS REKOD"; }
+  #bahagian-surat::after { content:"LANGKAH 2 · SURAT LANTIKAN"; }
+  #bahagian-soalan::after { content:"LANGKAH 3 · PENGESAHAN PENERIMAAN"; }
+  #bahagian-tidak::after { content:"LANGKAH 3 · TIDAK TERIMA"; }
+  #bahagian-akuan::after { content:"LANGKAH 4 · SURAT AKUAN TERIMA"; }
+  #bahagian-pengesahan::after { content:"LANGKAH 5 · SETUJU DAN SAHKAN"; }
+  #bahagian-tindakan::after { content:"LANGKAH 6 · MUAT TURUN DAN CETAK"; }
+  @media print { main > .kad::after { display:none; } }
 </style>
 </head>
 <body>
@@ -357,7 +371,13 @@
   <!-- MODUL 5: PENGESAHAN AKHIR -->
   <section class="kad soalan hidden" id="bahagian-pengesahan">
     <h3>Semak akuan terima di atas, kemudian sahkan.</h3>
-    <button type="button" class="btn btn-navy btn-besar" id="btnSahkan">SETUJU / TERIMA</button>
+    <p style="margin:6px 0 10px;font-size:14px">Saya mengesahkan bahawa saya telah membaca dan bersetuju menerima pelantikan ini.</p>
+    <label style="display:flex;gap:10px;align-items:flex-start;text-align:left;margin:0 0 12px;font-weight:600;cursor:pointer">
+      <input type="checkbox" id="chkPerakuan" style="width:20px;height:20px;margin-top:2px">
+      <span>Saya telah membaca, memahami dan bersetuju menerima pelantikan ini.</span>
+    </label>
+    <button type="button" class="btn btn-navy btn-besar" id="btnSahkan" disabled>SETUJU DAN SAHKAN PENERIMAAN</button>
+    <p style="margin:8px 0 0;font-size:12px;color:#475569">Pengesahan elektronik ini direkodkan sebagai rekod pentadbiran (nama, jawatan, MP, tarikh dan masa). Ia bukan tandatangan digital yang diperakui.</p>
   </section>
 
   <!-- MODUL 6: MUAT TURUN DAN CETAK -->
@@ -365,8 +385,8 @@
     <h2>Muat turun dan cetak</h2>
     <div class="mesej ok" id="mesej-sah" style="display:none"></div>
     <div class="muat-turun">
-      <button type="button" class="btn btn-cyan" id="btnMuatSurat">DOWNLOAD SURAT LANTIKAN (.doc)</button>
-      <button type="button" class="btn btn-cyan" id="btnMuatAkuan">DOWNLOAD SURAT AKUAN TERIMA (.doc)</button>
+      <button type="button" class="btn btn-cyan" id="btnMuatSurat">DOWNLOAD SURAT LANTIKAN (PDF)</button>
+      <button type="button" class="btn btn-cyan" id="btnMuatAkuan">DOWNLOAD SURAT AKUAN TERIMA (PDF)</button>
       <button type="button" class="btn btn-navy" id="btnMuatKedua">DOWNLOAD KEDUA-DUA SURAT</button>
     </div>
     <button type="button" class="btn btn-navy btn-besar" id="btnCetak">CETAK</button>
@@ -583,6 +603,7 @@
   // ---- Modul 5: pengesahan akhir ----
   $('btnSahkan').addEventListener('click', async () => {
     const btn = $('btnSahkan');
+    if (!$('chkPerakuan').checked) return papar('ralat', 'Sila tandakan perakuan dahulu.');
     btn.disabled = true; btn.textContent = 'Menyimpan...';
     try {
       const hasil = await hantarPelayan({ tindakan: 'sahkan', id: keadaan.id });
@@ -591,12 +612,14 @@
       keadaan.penerimaan = 'SETUJU';
       keadaan.akuan = 'AKUAN TERIMA DISAHKAN';
       keadaan.pengesahan = hasil.pengesahan;
+      if (hasil.fail) keadaan.failAkuan = hasil.fail;
       simpan();
+      papar('ok', 'TERIMA KASIH. PENERIMAAN PELANTIKAN ANDA TELAH DISAHKAN.');
       aturPaparan();
     } catch (err) {
       papar('ralat', 'Tidak dapat menghubungi pelayan. Cuba lagi.');
     } finally {
-      btn.disabled = false; btn.textContent = 'SETUJU DAN SAHKAN PENERIMAAN';
+      btn.disabled = !$('chkPerakuan').checked; btn.textContent = 'SETUJU DAN SAHKAN PENERIMAAN';
     }
   });
 
@@ -670,6 +693,8 @@
     $('mpRingkas').textContent = dipilih.length ? dipilih.join(', ') : 'Pilih mata pelajaran';
   }
   document.querySelectorAll('.mp-pilih, #mpLainChk').forEach((c) => c.addEventListener('change', ringkasMp));
+
+  $('chkPerakuan').addEventListener('change', (e) => { $('btnSahkan').disabled = !e.target.checked; });
 </script>
 </body>
 </html>

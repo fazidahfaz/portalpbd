@@ -116,13 +116,27 @@ function jawab(p) {
 function sahkan(p) {
   const rekod = cariRekod(p.id);
   if (!rekod) return respon({ ok: false, mesej: 'Rekod tidak dijumpai.' });
+  if (normStatus(rekod.sh.getRange(rekod.baris, LAJUR.STATUS).getValue()) === ST.SETUJU) {
+    return respon({ ok: true, status: ST.SETUJU, penerimaan: 'SETUJU', akuan: 'AKUAN TERIMA DISAHKAN',
+      pengesahan: rekod.sh.getRange(rekod.baris, LAJUR.PENGESAHAN).getDisplayValue(),
+      fail: rekod.sh.getRange(rekod.baris, LAJUR.FAIL_AKUAN).getValue(), mesej: 'Penerimaan telah disahkan sebelum ini.' });
+  }
   const sekarang = new Date();
   const cap = Utilities.formatDate(sekarang, 'Asia/Kuala_Lumpur', 'dd/MM/yyyy HH:mm:ss');
   rekod.sh.getRange(rekod.baris, LAJUR.PENERIMAAN).setValue('SETUJU');
   rekod.sh.getRange(rekod.baris, LAJUR.AKUAN).setValue('AKUAN TERIMA DISAHKAN');
   rekod.sh.getRange(rekod.baris, LAJUR.STATUS).setValue(ST.SETUJU);
   rekod.sh.getRange(rekod.baris, LAJUR.PENGESAHAN).setValue(cap);
-  return respon({ ok: true, status: ST.SETUJU, penerimaan: 'SETUJU', akuan: 'AKUAN TERIMA DISAHKAN', pengesahan: cap, mesej: 'Penerimaan disahkan.' });
+  // Jana semula akuan terima bersama perakuan dan rekod pengesahan digital
+  const nama = rekod.sh.getRange(rekod.baris, LAJUR.NAMA).getValue();
+  const jenis = rekod.sh.getRange(rekod.baris, LAJUR.JENIS).getValue();
+  const mapel = rekod.sh.getRange(rekod.baris, LAJUR.MP).getValue();
+  let urlAkuan = rekod.sh.getRange(rekod.baris, LAJUR.FAIL_AKUAN).getValue();
+  try {
+    urlAkuan = janaFail('AKUAN TERIMA - ' + nama + ' - ' + jenis + ' - 2027', jenis, 'akuan', nama, { mapel: mapel, masa: cap, id: rekod.baris });
+    rekod.sh.getRange(rekod.baris, LAJUR.FAIL_AKUAN).setValue(urlAkuan);
+  } catch (e) { /* kekalkan akuan sedia ada jika gagal */ }
+  return respon({ ok: true, fail: urlAkuan, status: ST.SETUJU, penerimaan: 'SETUJU', akuan: 'AKUAN TERIMA DISAHKAN', pengesahan: cap, mesej: 'Penerimaan disahkan.' });
 }
 
 // 4. Semak status rekod (untuk muat semula halaman)
@@ -208,7 +222,7 @@ function cariPerenggan(body, fungsi) {
 }
 
 // Salin templat, gantikan placeholder, pilih bahagian (Pentaksir/Ketua, surat/akuan), eksport PDF.
-function janaFail(namaFail, jenis, bahagian, nama) {
+function janaFail(namaFail, jenis, bahagian, nama, rekodDigital) {
   const folder = DriveApp.getFolderById(CONFIG.FOLDER_ID);
   const salinan = DriveApp.getFileById(CONFIG.TEMPLAT_ID).makeCopy(namaFail + ' (sementara)', folder);
   const doc = DocumentApp.openById(salinan.getId());
@@ -254,6 +268,15 @@ function janaFail(namaFail, jenis, bahagian, nama) {
     potong(body, rfIdx, body.getNumChildren());
   }
   satuHalaman(body);
+  if (bahagian === 'surat') tambahBlok(body, 'MAKLUMAN PELANTIKAN SECARA DIGITAL', [
+    'Surat pelantikan ini dikeluarkan secara digital dan tidak memerlukan tandatangan basah penerima. Penerima dikehendaki menyemak maklumat pelantikan dan membuat pengesahan penerimaan melalui Sistem Pengurusan Surat Lantikan PBD SMK Lunas.',
+    'Pengesahan penerimaan secara elektronik melalui sistem ini akan direkodkan sebagai bukti penerimaan pelantikan. Sekiranya tidak bersetuju menerima pelantikan, penerima hendaklah memilih pilihan TIDAK TERIMA dalam sistem.'
+  ]);
+  if (bahagian === 'akuan' && rekodDigital) tambahBlok(body, 'PERAKUAN PENERIMAAN PELANTIKAN', [
+    'Saya dengan ini mengesahkan bahawa saya telah membaca, memahami dan bersetuju menerima pelantikan sebagai ' + jenis + ' Pentaksiran Bilik Darjah (PBD) SMK Lunas bagi tahun 2027. Saya bersetuju untuk melaksanakan tugas dan tanggungjawab yang telah diamanahkan dengan penuh komitmen, profesionalisme dan mengikut ketetapan yang berkuat kuasa. Pengesahan ini dibuat secara elektronik melalui sistem pengurusan pelantikan PBD SMK Lunas.',
+    'Rekod Pengesahan Digital — Nama: ' + nama + ' | Jawatan: ' + jenis + ' | Mata Pelajaran: ' + rekodDigital.mapel
+      + ' | Status: SETUJU MENERIMA | Tarikh dan Masa Pengesahan: ' + rekodDigital.masa + ' | ID Rekod: ' + rekodDigital.id + ' | Versi surat: 2027'
+  ]);
 
   doc.saveAndClose();
   const pdf = DriveApp.getFileById(doc.getId()).getAs(MimeType.PDF).setName(namaFail + '.pdf');
@@ -288,6 +311,18 @@ function satuHalaman(body) {
     p.editAsText().setFontSize(1);
   }
   body.setMarginBottom(Math.min(body.getMarginBottom(), 36));
+}
+
+// Tambah blok teks kecil di hujung dokumen (makluman / perakuan digital).
+function tambahBlok(body, tajuk, perenggan) {
+  const t = body.appendParagraph(tajuk);
+  t.editAsText().setFontSize(8).setBold(true);
+  t.setSpacingBefore(6).setSpacingAfter(1).setLineSpacing(1);
+  perenggan.forEach((teks) => {
+    const p = body.appendParagraph(teks);
+    p.editAsText().setFontSize(7.5).setBold(false);
+    p.setSpacingBefore(0).setSpacingAfter(1).setLineSpacing(1).setAlignment(DocumentApp.HorizontalAlignment.JUSTIFY);
+  });
 }
 
 function respon(obj) {
