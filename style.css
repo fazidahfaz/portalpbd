@@ -816,3 +816,22 @@ footer { font-size: 12px; }
 .org-box .org-jawatan { display:block; font-size:12px; font-weight:400; color:var(--muted); margin-top:3px; }
 .org-utama .org-nama { color:#fff; font-size:15px; }
 .org-utama .org-jawatan { color:#cdeffa; font-size:12.5px; }
+
+/* ===== Info PBD: paparan formal, warna bersemangat ===== */
+#info-kategori .card { padding: 0; overflow: hidden; border-radius: 14px; border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, .08); background: #fff; }
+#info-kategori .card h3 { margin: 0; padding: 14px 18px; color: #fff; font-size: 14px; font-weight: 800; letter-spacing: 1px;
+  border-bottom: none; background: linear-gradient(120deg, #b91c1c, #ea580c); }
+#info-kategori .card[data-kat="B"] h3 { background: linear-gradient(120deg, #c2410c, #f59e0b); }
+#info-kategori .card[data-kat="C"] h3 { background: linear-gradient(120deg, #1d4ed8, #0891b2); }
+#info-kategori .card[data-kat="D"] h3 { background: linear-gradient(120deg, #047857, #16a34a); }
+#info-kategori .doc { padding: 12px 18px; border-top: 1px solid #eef2f7; }
+#info-kategori .doc:nth-of-type(even) { background: #fafafa; }
+#info-kategori .doc-no { color: #b91c1c; font-weight: 800; }
+#info-kategori .card[data-kat="B"] .doc-no { color: #c2410c; }
+#info-kategori .card[data-kat="C"] .doc-no { color: #1d4ed8; }
+#info-kategori .card[data-kat="D"] .doc-no { color: #047857; }
+#info-kategori .doc-nama { font-weight: 700; color: #0f172a; }
+#info-kategori .doc-sub { margin-left: 0; padding-left: 52px; border-left: 4px solid #f59e0b; }
+#info-kategori .btn-ghost { border: 1.5px solid #142b4d; color: #142b4d; font-weight: 700; }
+#info-kategori .btn-aksen { background: #142b4d; border-color: #142b4d; color: #fff; font-weight: 700; }

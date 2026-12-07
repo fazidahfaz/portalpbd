@@ -47,6 +47,21 @@
   @media (max-width:900px) { .stat { grid-template-columns:repeat(2,1fr); } main { padding:0 14px 40px; } header { padding:22px 18px 64px; } }
   @media print { .tapis, .btn { display:none !important; } body { background:#fff; } header { padding:12px 0; background:none; color:#000; }
     main { margin:0; } .kotak, .panel { box-shadow:none; } }
+
+  /* Jadual profesional: garisan jelas, header berwarna, baris selang-seli pastel */
+  table { border:1px solid #cbd5e1; border-radius:12px; overflow:hidden; border-collapse:separate; border-spacing:0; }
+  th { background:linear-gradient(180deg,#1e4b80,#142b4d) !important; color:#fff !important; font-size:12px; letter-spacing:.6px;
+    border-bottom:2px solid #0891b2 !important; border-right:1px solid rgba(255,255,255,.15); }
+  th:last-child { border-right:none; }
+  td { border-bottom:1px solid #cbd5e1 !important; border-right:1px solid #e2e8f0; }
+  td:last-child { border-right:none; }
+  tbody tr:last-child td { border-bottom:none !important; }
+  tbody tr:nth-child(odd) td { background:#f0f9ff; }
+  tbody tr:nth-child(even) td { background:#fdf4ff; }
+  tbody tr:hover td { background:#e0f2fe !important; }
+  td:first-child, th:first-child { text-align:center; width:56px; font-weight:700; }
+  @media print { th { background:#142b4d !important; color:#fff !important; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    tbody tr td { -webkit-print-color-adjust:exact; print-color-adjust:exact; } }
 </style>
 </head>
 <body>
