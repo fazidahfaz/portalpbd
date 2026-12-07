@@ -227,6 +227,7 @@ function janaFail(namaFail, jenis, bahagian, nama, rekodDigital) {
   const salinan = DriveApp.getFileById(CONFIG.TEMPLAT_ID).makeCopy(namaFail + ' (sementara)', folder);
   const doc = DocumentApp.openById(salinan.getId());
   const body = doc.getBody();
+  body.setPageWidth(595.28).setPageHeight(841.89);   // A4 potret (21 x 29.7 cm)
 
   const ganti = { NAMA: nama, RUJ: CONFIG.RUJ, TARIKH: CONFIG.TARIKH, TAHUN: CONFIG.TAHUN,
                   PERTENGAHAN: CONFIG.PERTENGAHAN, AKHIR_SESI: CONFIG.AKHIR_SESI, AKHIR_REKOD: CONFIG.AKHIR_REKOD };
