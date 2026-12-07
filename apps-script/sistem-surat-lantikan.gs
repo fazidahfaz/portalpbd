@@ -270,6 +270,7 @@ function janaFail(namaFail, jenis, bahagian, nama, rekodDigital, mapel) {
   } else {
     potong(body, rfIdx, body.getNumChildren());
   }
+  rapatkanJarak(body);
   satuHalaman(body);
   if (bahagian === 'surat') tambahBlok(body, 'MAKLUMAN PELANTIKAN DIGITAL', [
     'Surat pelantikan ini dikeluarkan secara digital. Penerima dikehendaki menyemak maklumat pelantikan dan membuat pengesahan penerimaan melalui Sistem Pengurusan Surat Lantikan PBD SMK Lunas.',
@@ -335,6 +336,31 @@ function senaraiMapel(mp) {
     .map((x) => String(x).trim()).filter(Boolean);
   if (a.length <= 1) return a.join('');
   return a.slice(0, -1).join(', ') + ' dan ' + a[a.length - 1];
+}
+
+// Kecilkan jarak berlebihan (templat A4): hadkan jarak perenggan dan buang baris kosong berturut-turut.
+function rapatkanJarak(body) {
+  let kosongSebelum = false;
+  for (let i = body.getNumChildren() - 1; i >= 0; i--) {
+    const el = body.getChild(i);
+    if (el.getType() !== DocumentApp.ElementType.PARAGRAPH) { kosongSebelum = false; continue; }
+    const p = el.asParagraph();
+    if ((p.getSpacingBefore() || 0) > 4) p.setSpacingBefore(4);
+    if ((p.getSpacingAfter() || 0) > 4) p.setSpacingAfter(4);
+    if ((p.getLineSpacing() || 1) > 1.15) p.setLineSpacing(1.15);
+    let adaImej = false;
+    for (let j = 0; j < p.getNumChildren(); j++) {
+      const t = p.getChild(j).getType();
+      if (t === DocumentApp.ElementType.INLINE_IMAGE || t === DocumentApp.ElementType.INLINE_DRAWING) adaImej = true;
+    }
+    if (p.getPositionedImages().length) adaImej = true;
+    const kosong = p.getText().trim() === '' && !adaImej;
+    if (kosong && kosongSebelum && i < body.getNumChildren() - 1) {
+      try { body.removeChild(p); } catch (e) {}
+      continue;
+    }
+    kosongSebelum = kosong;
+  }
 }
 
 function respon(obj) {
