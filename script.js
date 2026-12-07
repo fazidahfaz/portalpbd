@@ -142,7 +142,7 @@
 
       kat.dokumen.forEach((doc) => {
         const row = document.createElement('div');
-        row.className = 'doc doc-row';
+        row.className = 'doc doc-row' + (doc.sub ? ' doc-sub' : '');
         row.dataset.kat = kat.kategori.charAt(0);
         row.dataset.cari = (doc.no + ' ' + doc.nama + ' ' + kat.kategori).toLowerCase();
 

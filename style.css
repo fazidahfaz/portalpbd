@@ -798,3 +798,8 @@ footer { font-size: 12px; }
 @media (min-width: 561px) {
   .org-row:not(:last-child) { background: linear-gradient(#0b6f8f, #0b6f8f) center / 3px 100% no-repeat; }
 }
+
+/* Item pecahan (sub-dokumen) dalam Info PBD */
+.doc-sub { margin-left: 34px; border-left: 3px solid var(--cyan); padding-left: 12px; }
+.doc-sub .doc-nama { font-size: 0.95em; }
+@media (max-width: 560px) { .doc-sub { margin-left: 16px; } }

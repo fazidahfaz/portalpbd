@@ -268,12 +268,12 @@ function janaFail(namaFail, jenis, bahagian, nama, rekodDigital) {
     potong(body, rfIdx, body.getNumChildren());
   }
   satuHalaman(body);
-  if (bahagian === 'surat') tambahBlok(body, 'MAKLUMAN PELANTIKAN SECARA DIGITAL', [
-    'Surat pelantikan ini dikeluarkan secara digital dan tidak memerlukan tandatangan basah penerima. Penerima dikehendaki menyemak maklumat pelantikan dan membuat pengesahan penerimaan melalui Sistem Pengurusan Surat Lantikan PBD SMK Lunas.',
-    'Pengesahan penerimaan secara elektronik melalui sistem ini akan direkodkan sebagai bukti penerimaan pelantikan. Sekiranya tidak bersetuju menerima pelantikan, penerima hendaklah memilih pilihan TIDAK TERIMA dalam sistem.'
+  if (bahagian === 'surat') tambahBlok(body, 'MAKLUMAN PELANTIKAN DIGITAL', [
+    'Surat pelantikan ini dikeluarkan secara digital. Penerima dikehendaki menyemak maklumat pelantikan dan membuat pengesahan penerimaan melalui Sistem Pengurusan Surat Lantikan PBD SMK Lunas.',
+    'Pengesahan penerimaan yang dibuat melalui sistem akan direkodkan sebagai bukti penerimaan pelantikan.'
   ]);
-  if (bahagian === 'akuan' && rekodDigital) tambahBlok(body, 'PERAKUAN PENERIMAAN PELANTIKAN', [
-    'Saya dengan ini mengesahkan bahawa saya telah membaca, memahami dan bersetuju menerima pelantikan sebagai ' + jenis + ' Pentaksiran Bilik Darjah (PBD) SMK Lunas bagi tahun 2027. Saya bersetuju untuk melaksanakan tugas dan tanggungjawab yang telah diamanahkan dengan penuh komitmen, profesionalisme dan mengikut ketetapan yang berkuat kuasa. Pengesahan ini dibuat secara elektronik melalui sistem pengurusan pelantikan PBD SMK Lunas.',
+  if (bahagian === 'akuan' && rekodDigital) tambahBlok(body, 'PENGESAHAN PENERIMAAN SECARA DIGITAL', [
+    'Akuan penerimaan ini dibuat secara elektronik melalui Sistem Pengurusan Surat Lantikan PBD SMK Lunas. Pengesahan ini direkodkan bersama nama penerima serta tarikh dan masa pengesahan sebagai rekod rasmi penerimaan pelantikan.',
     'Rekod Pengesahan Digital — Nama: ' + nama + ' | Jawatan: ' + jenis + ' | Mata Pelajaran: ' + rekodDigital.mapel
       + ' | Status: SETUJU MENERIMA | Tarikh dan Masa Pengesahan: ' + rekodDigital.masa + ' | ID Rekod: ' + rekodDigital.id + ' | Versi surat: 2027'
   ]);
