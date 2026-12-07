@@ -63,13 +63,22 @@
   </div>
   <div class="mesej" id="mesej"></div>
 
+  <h2 style="font-size:16px;margin:18px 0 8px">Rekod surat lantikan</h2>
   <table>
     <thead>
       <tr><th>Bil</th><th>Nama Guru</th><th>Jawatan</th><th>Mata Pelajaran</th><th>Status</th><th>Tarikh Terima</th><th>Surat</th><th>Akuan</th></tr>
     </thead>
     <tbody id="jadual"></tbody>
   </table>
+
+  <h2 style="font-size:16px;margin:24px 0 8px">Belum jana surat lantikan (<span id="s-belumjana">-</span> orang)</h2>
+  <p style="font-size:13px;color:#475569;margin:0 0 8px">Dibandingkan dengan senarai induk guru sesi pagi dan petang. Padanan nama dibuat secara anggaran; semak jika ejaan dalam borang berbeza.</p>
+  <table>
+    <thead><tr><th>Bil</th><th>Nama Guru</th></tr></thead>
+    <tbody id="jadualBelum"></tbody>
+  </table>
 </main>
+<script src="guru-2027.js"></script>
 
 <script>
   const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwmnJupoNqFiHbDq2rztml3VMWd0GQnYNgmzQkSdk-XLq08Y9-nu_ODSFfH77jgE0WjfA/exec';
@@ -99,9 +108,32 @@
       $('mesej').textContent = '';
       kemaskiniStatistik();
       papar();
+      paparBelumJana();
     } catch (err) {
       $('mesej').textContent = 'Tidak dapat memuatkan rekod: ' + err.message;
     }
+  }
+
+
+  // ---- Bandingkan dengan senarai induk guru ----
+  function normNama(t) {
+    return String(t || '').toLowerCase().replace(/\(.*?\)/g, ' ').replace(/[’'`.@\/]/g, ' ')
+      .replace(/\b(binti|bin|bt|bte|a\s*l|a\s*p|anak|abd|abdul)\b/g, ' ').replace(/[^a-z]/g, '');
+  }
+  function bigram(s) { const m = new Map(); for (let i = 0; i < s.length - 1; i++) { const b = s.slice(i, i + 2); m.set(b, (m.get(b) || 0) + 1); } return m; }
+  function serupa(a, b) {
+    if (!a || !b) return 0; if (a === b) return 1;
+    const x = bigram(a), y = bigram(b); let sama = 0;
+    x.forEach((n, k) => { sama += Math.min(n, y.get(k) || 0); });
+    return (2 * sama) / (a.length + b.length - 2);
+  }
+  function paparBelumJana() {
+    const induk = window.SENARAI_GURU || [];
+    const ada = semua.map((r) => normNama(r.nama));
+    const belum = induk.filter((g) => { const n = normNama(g); return !ada.some((a) => serupa(a, n) >= 0.85); });
+    $('s-belumjana').textContent = belum.length;
+    $('jadualBelum').innerHTML = belum.map((g, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(g) + '</td></tr>').join('')
+      || '<tr><td colspan="2">Semua guru sudah jana surat.</td></tr>';
   }
 
   function kemaskiniStatistik() {
