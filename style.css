@@ -912,3 +912,9 @@ a.logo { display: block; cursor: pointer; }
 .hero-inner { padding: 12px 24px 10px !important; }
 .ticker-track span { padding: 6px 36px; }
 .logo img { object-fit: contain; }
+
+/* Butang kembali ke Utama */
+.balik-utama { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 14px; padding: 8px 14px; border-radius: 10px;
+  background: #fff; border: 1px solid #cbd5e1; color: #142b4d; font-weight: 700; font-size: 13.5px; text-decoration: none;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, .06); }
+.balik-utama:hover { background: #142b4d; color: #fff; }
