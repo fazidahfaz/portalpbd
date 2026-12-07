@@ -927,3 +927,5 @@ a.logo { display: block; cursor: pointer; }
 .ticker-track span { padding: 4px 36px; font-size: 12.5px; }
 .tab { padding-top: 10px !important; padding-bottom: 10px !important; }
 @media (max-width: 560px) { .logo { width: 52px !important; height: 54px !important; flex-basis: 52px !important; } .hero h1 { font-size: 17px; } }
+
+.tab .ikon-rumah { vertical-align: -3px; margin-right: 4px; }
