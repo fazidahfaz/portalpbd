@@ -5,13 +5,13 @@
    ========================================================== */
 const CONFIG = {
   namaSekolah: 'SMK Lunas',
-  tajuk: 'PORTAL PBD SMK LUNAS',
+  tajuk: 'PORTAL PENTAKSIRAN BILIK DARJAH (PBD) SMK LUNAS',
   subtajuk: 'PENGURUSAN PENTAKSIRAN BILIK DARJAH 2027',
   tahun: '2027',
 
   // Logo rasmi sekolah: laluan fail (contoh 'assets/logo.png') atau URL.
   // Kosong = kotak 'LOGO' sementara.
-  logoUrl: 'assets/logo-smkl.gif',
+  logoUrl: 'assets/logo-smkl.png',
 
   // Data dashboard sebenar: URL Google Apps Script (web app) yang pulangkan JSON.
   // Kosong = paparan DATA DEMO.

@@ -875,3 +875,11 @@ footer { font-size: 12px; }
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g fill='none' stroke-width='1.4'><path d='M28 4 L52 28 L28 52 L4 28 Z M28 16 L40 28 L28 40 L16 28 Z' stroke='%23ffffff' stroke-opacity='0.16' transform='translate(-0.7 -0.7)'/><path d='M28 4 L52 28 L28 52 L4 28 Z M28 16 L40 28 L28 40 L16 28 Z' stroke='%23000000' stroke-opacity='0.30' transform='translate(0.7 0.7)'/></g></svg>");
   background-size: 56px 56px; opacity: 1; z-index: 0; }
 .hero > * { position: relative; z-index: 1; }
+
+/* Logo lut sinar dengan kesan 3D (tiada bulatan putih) */
+.logo { background: transparent !important; border: none !important; border-radius: 0 !important; padding: 0 !important;
+  box-shadow: none !important; width: 82px !important; height: 92px !important; flex-basis: 82px !important; overflow: visible !important; }
+.logo img { background: transparent !important; border-radius: 0 !important; transform: none !important;
+  filter: drop-shadow(0 1px 0 #e5e7eb) drop-shadow(0 1px 0 #cbd5e1) drop-shadow(0 1px 0 #94a3b8) drop-shadow(0 1px 0 #64748b)
+          drop-shadow(0 6px 8px rgba(0, 0, 0, .45)); }
+@media (max-width: 560px) { .logo { width: 56px !important; height: 63px !important; flex-basis: 56px !important; } }
