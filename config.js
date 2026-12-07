@@ -41,12 +41,12 @@ const CONFIG = {
         { label: 'JAMINAN KUALITI', jawatan: 'Guru Kanan Teknik Vokasional (Pengesanan)', nama: 'Nor Zanariyah binti Ahmad' },
       ],
       [
-        { label: 'SETIAUSAHA', jawatan: 'Setiausaha I', nama: 'Ummi Umairoh binti Othman' },
-        { label: 'PENOLONG', jawatan: 'Penolong Setiausaha I', nama: 'Nur Hidayah binti Abd Rahman' },
+        { label: 'SETIAUSAHA I', jawatan: '', nama: 'Ummi Umairoh binti Othman' },
+        { label: 'PENOLONG SETIAUSAHA I', jawatan: '', nama: 'Nur Hidayah binti Abd Rahman' },
       ],
       [
-        { label: 'SETIAUSAHA', jawatan: 'Setiausaha II', nama: 'Noor Shamila binti Abd Khadir' },
-        { label: 'PENOLONG', jawatan: 'Penolong Setiausaha II', nama: 'Siti Nurshafiqah binti Aminuddin' },
+        { label: 'SETIAUSAHA II', jawatan: '', nama: 'Noor Shamila binti Abd Khadir' },
+        { label: 'PENOLONG SETIAUSAHA II', jawatan: '', nama: 'Siti Nurshafiqah binti Aminuddin' },
       ],
     ],
   },

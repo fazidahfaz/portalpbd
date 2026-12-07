@@ -104,15 +104,19 @@
         const label = document.createElement('span');
         label.className = 'org-label';
         label.textContent = kotak.label;
-        const jw = document.createElement('strong');
-        jw.className = 'org-jawatan';
-        jw.textContent = kotak.jawatan;
-        box.append(label, jw);
+        // Susunan: jawatan jawatankuasa → nama → jawatan di sekolah
+        box.appendChild(label);
         if (kotak.nama) {
-          const nm = document.createElement('span');
+          const nm = document.createElement('strong');
           nm.className = 'org-nama';
           nm.textContent = kotak.nama;
           box.appendChild(nm);
+        }
+        if (kotak.jawatan) {
+          const jw = document.createElement('span');
+          jw.className = 'org-jawatan';
+          jw.textContent = kotak.jawatan;
+          box.appendChild(jw);
         }
         row.appendChild(box);
       });
