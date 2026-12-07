@@ -885,6 +885,6 @@ footer { font-size: 12px; }
 @media (max-width: 560px) { .logo { width: 56px !important; height: 63px !important; flex-basis: 56px !important; } }
 
 /* Logo 3D emas (animasi kilauan) */
-.logo { width: 96px !important; height: 96px !important; flex-basis: 96px !important; }
+.logo { width: 124px !important; height: 124px !important; flex-basis: 124px !important; }
 .logo img { filter: none !important; }
-@media (max-width: 560px) { .logo { width: 62px !important; height: 62px !important; flex-basis: 62px !important; } }
+@media (max-width: 560px) { .logo { width: 76px !important; height: 76px !important; flex-basis: 76px !important; } }
