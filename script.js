@@ -420,7 +420,11 @@
     if (!HALAMAN.includes(halaman)) halaman = 'utama';
 
     document.querySelectorAll('[data-page]').forEach((el) => {
-      el.classList.toggle('page-hidden', el.dataset.page !== halaman);
+      const tunjuk = el.dataset.page === halaman;
+      el.classList.toggle('page-hidden', !tunjuk);
+      // Kesan selak halaman setiap kali tab ditukar
+      el.classList.remove('selak');
+      if (tunjuk) { void el.offsetWidth; el.classList.add('selak'); }
     });
     document.querySelectorAll('.tab').forEach((tab) => {
       tab.classList.toggle('is-active', tab.getAttribute('href') === '#' + halaman);
