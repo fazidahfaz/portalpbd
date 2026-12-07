@@ -5,34 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rekod Penerimaan Lantikan PBD 2027 - SMK Lunas</title>
 <style>
-  body { font-family: system-ui, -apple-system, "Segoe UI", Arial, sans-serif; margin: 0; background: #f1f5f9; color: #0f172a; }
-  header { background: #142b4d; color: #fff; padding: 16px 24px; }
-  header h1 { margin: 0; font-size: 20px; }
-  main { padding: 20px 24px; max-width: 1200px; margin: 0 auto; }
-  .stat { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 16px; }
-  .kotak { background: #fff; border-radius: 12px; padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-  .kotak b { display: block; font-size: 26px; }
-  .kotak span { font-size: 13px; color: #475569; }
-  .tapis { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; align-items: center; }
-  .tapis input, .tapis select { padding: 8px 10px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; }
-  .btn { padding: 8px 14px; border: 0; border-radius: 8px; background: #142b4d; color: #fff; cursor: pointer; font-size: 14px; }
-  .btn.kedua { background: #0891b2; }
-  table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; font-size: 14px; }
-  th, td { padding: 9px 10px; border-bottom: 1px solid #e2e8f0; text-align: left; vertical-align: top; }
-  th { background: #e2e8f0; }
-  .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 12px; background: #e2e8f0; }
-  .tag.hijau { background: #dcfce7; color: #166534; }
-  .tag.merah { background: #fee2e2; color: #991b1b; }
-  .tag.kuning { background: #fef9c3; color: #854d0e; }
-  .tag.biru { background: #dbeafe; color: #1e40af; }
-  a { color: #0369a1; }
-  .mesej { margin: 10px 0; color: #991b1b; }
-  @media print { .tapis, .btn, header .btn { display: none; } body { background: #fff; } }
+  :root { --navy:#142b4d; --cyan:#0891b2; --bg:#f4f6fb; --kad:#fff; --garis:#e5e9f2; --muted:#64748b; }
+  * { box-sizing:border-box; }
+  body { font-family:"Inter",system-ui,-apple-system,"Segoe UI",Arial,sans-serif; margin:0; background:var(--bg); color:#0f172a; }
+  header { background:linear-gradient(120deg,#142b4d 0%,#1e4b80 60%,#0891b2 100%); color:#fff; padding:28px 32px 70px; }
+  header h1 { margin:0; font-size:22px; font-weight:800; letter-spacing:.2px; }
+  header p { margin:6px 0 0; opacity:.8; font-size:14px; }
+  main { padding:0 28px 48px; max-width:1240px; margin:-48px auto 0; }
+  .stat { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-bottom:18px; }
+  .kotak { background:var(--kad); border-radius:18px; padding:18px 20px; border:1px solid var(--garis);
+    box-shadow:0 10px 30px rgba(15,23,42,.06); position:relative; overflow:hidden; }
+  .kotak::before { content:""; position:absolute; left:0; top:0; bottom:0; width:5px; background:var(--warna,#94a3b8); }
+  .kotak b { display:block; font-size:32px; font-weight:800; line-height:1.1; color:var(--warna,#0f172a); }
+  .kotak span { font-size:12px; font-weight:600; letter-spacing:.6px; text-transform:uppercase; color:var(--muted); }
+  .kotak:nth-child(1) { --warna:#142b4d; } .kotak:nth-child(2) { --warna:#2563eb; } .kotak:nth-child(3) { --warna:#d97706; }
+  .kotak:nth-child(4) { --warna:#16a34a; } .kotak:nth-child(5) { --warna:#dc2626; }
+  .panel { background:var(--kad); border:1px solid var(--garis); border-radius:18px; box-shadow:0 10px 30px rgba(15,23,42,.05); padding:18px 20px; margin-bottom:18px; }
+  .panel h2 { font-size:16px; margin:0 0 12px; color:var(--navy); }
+  .tapis { display:flex; flex-wrap:wrap; gap:10px; align-items:center; background:var(--kad); border:1px solid var(--garis);
+    border-radius:16px; padding:12px 14px; margin-bottom:18px; position:sticky; top:10px; z-index:5; box-shadow:0 6px 20px rgba(15,23,42,.06); }
+  .tapis input, .tapis select { padding:10px 12px; border:1px solid var(--garis); border-radius:10px; font-size:14px; background:#f8fafc; outline:none; }
+  .tapis input:focus, .tapis select:focus { border-color:var(--cyan); background:#fff; box-shadow:0 0 0 3px rgba(8,145,178,.12); }
+  .tapis input[type=search] { flex:1 1 220px; }
+  .btn { padding:10px 16px; border:0; border-radius:10px; background:var(--navy); color:#fff; cursor:pointer; font-size:14px; font-weight:600; }
+  .btn:hover { filter:brightness(1.1); }
+  .btn.kedua { background:var(--cyan); }
+  .btn.ringan { background:#eef2f7; color:var(--navy); }
+  .jadual-wrap { overflow-x:auto; }
+  table { width:100%; border-collapse:separate; border-spacing:0; font-size:14px; }
+  th { text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); font-weight:700;
+    padding:10px 12px; border-bottom:1px solid var(--garis); background:#f8fafc; }
+  th:first-child { border-top-left-radius:10px; } th:last-child { border-top-right-radius:10px; }
+  td { padding:12px; border-bottom:1px solid #f1f5f9; vertical-align:top; }
+  tbody tr:hover td { background:#f8fbff; }
+  .tag { display:inline-block; padding:4px 10px; border-radius:999px; font-size:11.5px; font-weight:700; letter-spacing:.3px; background:#e2e8f0; white-space:nowrap; }
+  .tag.hijau { background:#dcfce7; color:#166534; } .tag.merah { background:#fee2e2; color:#991b1b; }
+  .tag.kuning { background:#fef3c7; color:#92400e; } .tag.biru { background:#dbeafe; color:#1e40af; }
+  a { color:var(--cyan); font-weight:600; text-decoration:none; } a:hover { text-decoration:underline; }
+  .mesej { margin:0 0 12px; color:#b91c1c; font-size:14px; }
+  .nota { font-size:13px; color:var(--muted); margin:-4px 0 10px; }
+  @media (max-width:900px) { .stat { grid-template-columns:repeat(2,1fr); } main { padding:0 14px 40px; } header { padding:22px 18px 64px; } }
+  @media print { .tapis, .btn { display:none !important; } body { background:#fff; } header { padding:12px 0; background:none; color:#000; }
+    main { margin:0; } .kotak, .panel { box-shadow:none; } }
 </style>
 </head>
 <body>
 <header>
-  <h1>Rekod Penerimaan Lantikan PBD 2027 - SMK Lunas</h1>
+  <h1>Rekod Penerimaan Lantikan PBD 2027</h1>
+  <p>SMK Lunas · Pentaksir dan Ketua Pentaksir</p>
 </header>
 <main>
   <div class="stat">
@@ -57,26 +77,30 @@
       <option value="SUDAH TERIMA">Sudah terima</option>
       <option value="TIDAK TERIMA">Tidak terima</option>
     </select>
-    <button class="btn" id="btnMuat">Muat semula</button>
+    <button class="btn ringan" id="btnMuat">Muat semula</button>
     <button class="btn kedua" id="btnExcel">Muat turun Excel (CSV)</button>
     <button class="btn" id="btnCetak">Cetak</button>
   </div>
   <div class="mesej" id="mesej"></div>
 
-  <h2 style="font-size:16px;margin:18px 0 8px">Rekod surat lantikan</h2>
-  <table>
+  <section class="panel">
+  <h2>Rekod surat lantikan</h2>
+  <div class="jadual-wrap"><table>
     <thead>
       <tr><th>Bil</th><th>Nama Guru</th><th>Jawatan</th><th>Mata Pelajaran</th><th>Status</th><th>Tarikh Terima</th><th>Surat</th><th>Akuan</th></tr>
     </thead>
     <tbody id="jadual"></tbody>
-  </table>
+  </table></div>
+  </section>
 
-  <h2 style="font-size:16px;margin:24px 0 8px">Belum jana surat lantikan (<span id="s-belumjana">-</span> orang)</h2>
-  <p style="font-size:13px;color:#475569;margin:0 0 8px">Dibandingkan dengan senarai induk guru sesi pagi dan petang. Padanan nama dibuat secara anggaran; semak jika ejaan dalam borang berbeza.</p>
+  <section class="panel">
+  <h2>Belum jana surat lantikan (<span id="s-belumjana">-</span> orang)</h2>
+  <p class="nota">Dibandingkan dengan senarai induk guru sesi pagi dan petang. Padanan nama dibuat secara anggaran; semak jika ejaan dalam borang berbeza.</p>
   <table>
     <thead><tr><th>Bil</th><th>Nama Guru</th></tr></thead>
     <tbody id="jadualBelum"></tbody>
   </table>
+  </section>
 </main>
 <script src="guru-2027.js"></script>
 
