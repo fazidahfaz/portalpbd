@@ -871,9 +871,7 @@ footer { font-size: 12px; }
 
 /* Header: corak timbul (emboss) geometri */
 .hero { position: relative; }
-.hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g fill='none' stroke-width='1.4'><path d='M28 4 L52 28 L28 52 L4 28 Z M28 16 L40 28 L28 40 L16 28 Z' stroke='%23ffffff' stroke-opacity='0.10' transform='translate(-0.7 -0.7)'/><path d='M28 4 L52 28 L28 52 L4 28 Z M28 16 L40 28 L28 40 L16 28 Z' stroke='%23000000' stroke-opacity='0.22' transform='translate(0.7 0.7)'/></g></svg>");
-  background-size: 56px 56px; opacity: .9;
-  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.25), #000 55%, rgba(0,0,0,.6));
-  mask-image: linear-gradient(90deg, rgba(0,0,0,.25), #000 55%, rgba(0,0,0,.6)); }
+.hero::after { content: ""; position: absolute; inset: 0; right: 0; top: 0; width: auto; height: auto; border-radius: 0; pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g fill='none' stroke-width='1.4'><path d='M28 4 L52 28 L28 52 L4 28 Z M28 16 L40 28 L28 40 L16 28 Z' stroke='%23ffffff' stroke-opacity='0.16' transform='translate(-0.7 -0.7)'/><path d='M28 4 L52 28 L28 52 L4 28 Z M28 16 L40 28 L28 40 L16 28 Z' stroke='%23000000' stroke-opacity='0.30' transform='translate(0.7 0.7)'/></g></svg>");
+  background-size: 56px 56px; opacity: 1; z-index: 0; }
 .hero > * { position: relative; z-index: 1; }
