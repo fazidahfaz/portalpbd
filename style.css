@@ -835,3 +835,45 @@ footer { font-size: 12px; }
 #info-kategori .doc-sub { margin-left: 0; padding-left: 52px; border-left: 4px solid #f59e0b; }
 #info-kategori .btn-ghost { border: 1.5px solid #142b4d; color: #142b4d; font-weight: 700; }
 #info-kategori .btn-aksen { background: #142b4d; border-color: #142b4d; color: #fff; font-weight: 700; }
+
+/* ===== Info PBD: kad ringkasan atas ===== */
+.info-ringkasan .mini-stat { position: relative; overflow: hidden; border: none; border-radius: 16px; padding: 18px 20px 16px 74px;
+  color: #fff; box-shadow: 0 12px 26px rgba(15, 23, 42, .14); background: linear-gradient(135deg, #142b4d, #1e4b80); }
+.info-ringkasan .mini-stat:nth-child(2) { background: linear-gradient(135deg, #b91c1c, #ea580c); }
+.info-ringkasan .mini-stat:nth-child(3) { background: linear-gradient(135deg, #c2410c, #f59e0b); }
+.info-ringkasan .mini-stat:nth-child(4) { background: linear-gradient(135deg, #1d4ed8, #0891b2); }
+.info-ringkasan .mini-stat::before { position: absolute; left: 18px; top: 50%; transform: translateY(-50%); width: 42px; height: 42px;
+  border-radius: 12px; background: rgba(255, 255, 255, .18); display: grid; place-items: center; font-size: 22px; }
+.info-ringkasan .mini-stat:nth-child(1)::before { content: "📚"; }
+.info-ringkasan .mini-stat:nth-child(2)::before { content: "📄"; }
+.info-ringkasan .mini-stat:nth-child(3)::before { content: "🛡️"; }
+.info-ringkasan .mini-stat:nth-child(4)::before { content: "📊"; }
+.info-ringkasan .mini-stat::after { content: ""; position: absolute; right: -30px; top: -30px; width: 110px; height: 110px;
+  border-radius: 50%; background: rgba(255, 255, 255, .08); }
+.info-ringkasan .mini-label { color: rgba(255, 255, 255, .85) !important; font-weight: 700; letter-spacing: .8px; }
+.info-ringkasan .mini-stat strong { color: #fff !important; font-size: 30px; line-height: 1.15; }
+.info-ringkasan .mini-sub { color: rgba(255, 255, 255, .75) !important; }
+
+/* ===== Header: logo penuh, latar bergerak perlahan, teks makluman bergerak ===== */
+.logo { padding: 6px; background: #fff; }
+.logo img { transform: scale(.9); }
+.hero { background-size: 200% 200% !important; animation: heroAlir 14s ease-in-out infinite; }
+@keyframes heroAlir { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
+.hero h1 { background: linear-gradient(90deg, #fff 0%, #fff 40%, #7dd3fc 50%, #fff 60%, #fff 100%); background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: kilat 6s linear infinite; }
+@keyframes kilat { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+.ticker { overflow: hidden; background: rgba(255, 255, 255, .08); border-top: 1px solid rgba(255, 255, 255, .12); }
+.ticker-track { display: flex; width: max-content; animation: tikar 40s linear infinite; }
+.ticker-track span { white-space: nowrap; padding: 9px 36px; font-size: 13.5px; font-weight: 600; color: #e0f2fe; }
+.ticker:hover .ticker-track { animation-play-state: paused; }
+@keyframes tikar { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@media (prefers-reduced-motion: reduce) { .hero, .hero h1, .ticker-track { animation: none !important; } }
+
+/* Header: corak timbul (emboss) geometri */
+.hero { position: relative; }
+.hero::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='56' height='56' viewBox='0 0 56 56'><g fill='none' stroke-width='1.4'><path d='M28 4 L52 28 L28 52 L4 28 Z M28 16 L40 28 L28 40 L16 28 Z' stroke='%23ffffff' stroke-opacity='0.10' transform='translate(-0.7 -0.7)'/><path d='M28 4 L52 28 L28 52 L4 28 Z M28 16 L40 28 L28 40 L16 28 Z' stroke='%23000000' stroke-opacity='0.22' transform='translate(0.7 0.7)'/></g></svg>");
+  background-size: 56px 56px; opacity: .9;
+  -webkit-mask-image: linear-gradient(90deg, rgba(0,0,0,.25), #000 55%, rgba(0,0,0,.6));
+  mask-image: linear-gradient(90deg, rgba(0,0,0,.25), #000 55%, rgba(0,0,0,.6)); }
+.hero > * { position: relative; z-index: 1; }
