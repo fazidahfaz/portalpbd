@@ -273,7 +273,8 @@ function janaFail(namaFail, jenis, bahagian, nama, rekodDigital) {
     'Pengesahan penerimaan yang dibuat melalui sistem akan direkodkan sebagai bukti penerimaan pelantikan.'
   ]);
   if (bahagian === 'akuan' && rekodDigital) tambahBlok(body, 'PENGESAHAN PENERIMAAN SECARA DIGITAL', [
-    'Akuan penerimaan ini dibuat secara elektronik melalui Sistem Pengurusan Surat Lantikan PBD SMK Lunas. Pengesahan ini direkodkan bersama nama penerima serta tarikh dan masa pengesahan sebagai rekod rasmi penerimaan pelantikan.',
+    'Akuan penerimaan ini dibuat secara elektronik melalui Sistem Pengurusan Surat Lantikan PBD SMK Lunas.',
+    'Pengesahan ini direkodkan bersama nama penerima serta tarikh dan masa pengesahan sebagai rekod rasmi penerimaan pelantikan.',
     'Rekod Pengesahan Digital — Nama: ' + nama + ' | Jawatan: ' + jenis + ' | Mata Pelajaran: ' + rekodDigital.mapel
       + ' | Status: SETUJU MENERIMA | Tarikh dan Masa Pengesahan: ' + rekodDigital.masa + ' | ID Rekod: ' + rekodDigital.id + ' | Versi surat: 2027'
   ]);

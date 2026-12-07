@@ -803,3 +803,10 @@ footer { font-size: 12px; }
 .doc-sub { margin-left: 34px; border-left: 3px solid var(--cyan); padding-left: 12px; }
 .doc-sub .doc-nama { font-size: 0.95em; }
 @media (max-width: 560px) { .doc-sub { margin-left: 16px; } }
+
+/* Butang LIHAT / MUAT TURUN di bawah nama dokumen supaya tidak bertindih */
+.doc { flex-wrap: wrap; row-gap: 8px; }
+.doc-info { flex: 1 1 0; }
+.doc-btn { flex: 1 0 100%; justify-content: flex-start; padding-left: 46px; }
+.doc-sub .doc-btn { padding-left: 46px; }
+.doc-nama { overflow-wrap: anywhere; }

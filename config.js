@@ -72,7 +72,7 @@ const CONFIG = {
     {
       kategori: 'A. PENGURUSAN PBD',
       dokumen: [
-        { no: '01', nama: 'Surat Lantikan', ikon: '📄', lihat: 'borang.html', muatTurun: '' },
+        { no: '01', nama: 'Surat Lantikan', ikon: '📄', lihat: 'borang.html', muatTurun: 'sistem-surat-lantikan.html#bahagian-tindakan' },
         { no: '01.1', nama: 'Rekod Penerimaan Lantikan', ikon: '📋', lihat: 'admin.html', muatTurun: null, sub: true },
         { no: '02', nama: 'Carta Organisasi', ikon: '🗂️', lihat: 'assets/carta-organisasi-pbd-2027.pdf', muatTurun: 'assets/carta-organisasi-pbd-2027.pdf' },
         { no: '03', nama: 'Takwim PBD', ikon: '🗓️', lihat: '', muatTurun: '' },
