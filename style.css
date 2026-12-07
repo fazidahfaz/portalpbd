@@ -885,17 +885,30 @@ footer { font-size: 12px; }
 @media (max-width: 560px) { .logo { width: 56px !important; height: 63px !important; flex-basis: 56px !important; } }
 
 /* Logo 3D emas (animasi kilauan) */
-.logo { width: 124px !important; height: 124px !important; flex-basis: 124px !important; }
+.logo { width: 88px !important; height: 92px !important; flex-basis: 88px !important; }
 .logo img { filter: none !important; }
 @media (max-width: 560px) { .logo { width: 76px !important; height: 76px !important; flex-basis: 76px !important; } }
 
-/* Kesan selak halaman semasa tukar tab */
-main { perspective: 1600px; }
-.selak { transform-origin: left center; animation: selakHalaman .6s cubic-bezier(.2,.7,.2,1) both; }
-@keyframes selakHalaman {
-  0% { opacity: 0; transform: rotateY(-70deg) translateX(-20px); box-shadow: -30px 0 40px rgba(0,0,0,.15); }
-  60% { opacity: 1; }
-  100% { opacity: 1; transform: rotateY(0) translateX(0); box-shadow: none; }
-}
 a.logo { display: block; cursor: pointer; }
-@media (prefers-reduced-motion: reduce) { .selak { animation: none; } }
+
+/* Info PBD: warna dilembutkan */
+#info-kategori .card h3 { background: #142b4d !important; color: #fff; border-bottom: 3px solid #b91c1c !important; }
+#info-kategori .card[data-kat="B"] h3 { background: #142b4d !important; border-bottom-color: #d97706 !important; }
+#info-kategori .card[data-kat="C"] h3 { background: #142b4d !important; border-bottom-color: #0891b2 !important; }
+#info-kategori .doc-no, #info-kategori .card[data-kat] .doc-no { color: #475569 !important; }
+#info-kategori .doc-sub { border-left-color: #cbd5e1 !important; }
+.info-ringkasan .mini-stat, .info-ringkasan .mini-stat:nth-child(n) { background: #fff !important; color: #0f172a;
+  border: 1px solid #e2e8f0 !important; box-shadow: 0 6px 18px rgba(15, 23, 42, .06) !important; border-top: 4px solid #142b4d !important; }
+.info-ringkasan .mini-stat:nth-child(2) { border-top-color: #b91c1c !important; }
+.info-ringkasan .mini-stat:nth-child(3) { border-top-color: #d97706 !important; }
+.info-ringkasan .mini-stat:nth-child(4) { border-top-color: #0891b2 !important; }
+.info-ringkasan .mini-stat::before { background: #f1f5f9 !important; }
+.info-ringkasan .mini-stat::after { display: none; }
+.info-ringkasan .mini-label { color: #64748b !important; }
+.info-ringkasan .mini-stat strong { color: #142b4d !important; }
+.info-ringkasan .mini-sub { color: #64748b !important; }
+
+/* Header lebih rendah */
+.hero-inner { padding: 12px 24px 10px !important; }
+.ticker-track span { padding: 6px 36px; }
+.logo img { object-fit: contain; }

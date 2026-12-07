@@ -55,8 +55,7 @@
     el.classList.remove('disabled');
     if (url) {
       el.href = url;
-      el.target = '_blank';
-      el.rel = 'noopener noreferrer';
+      el.removeAttribute('target');   // buka dalam tab yang sama
       el.title = tajuk;
       el.removeAttribute('aria-disabled');
     } else {
@@ -422,9 +421,6 @@
     document.querySelectorAll('[data-page]').forEach((el) => {
       const tunjuk = el.dataset.page === halaman;
       el.classList.toggle('page-hidden', !tunjuk);
-      // Kesan selak halaman setiap kali tab ditukar
-      el.classList.remove('selak');
-      if (tunjuk) { void el.offsetWidth; el.classList.add('selak'); }
     });
     document.querySelectorAll('.tab').forEach((tab) => {
       tab.classList.toggle('is-active', tab.getAttribute('href') === '#' + halaman);
