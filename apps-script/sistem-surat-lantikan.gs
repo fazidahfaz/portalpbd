@@ -5,7 +5,9 @@
 // =====================================================================
 
 const CONFIG = {
-  FOLDER_ID: '1kCC5ZyGBUTf5-5UWjYtkH0qqaRgeYiTi',   // folder "PDF SURAT LANTIKAN"
+  FOLDER_ID: '1kCC5ZyGBUTf5-5UWjYtkH0qqaRgeYiTi',
+  FOLDER_SURAT: '13ygyOCQ7oniVG_B61it7fMnS8DO9krEk',   // folder LANTIKAN
+  FOLDER_AKUAN: '1AnHrANhOtfB_T5eOGL8iJCZXZqUd35Iu',   // folder AKUAN
   SHEET_NAME: 'DATA',
   // ID Google Doc templat 4 halaman: hal 1-2 Pentaksir (surat + akuan), hal 3-4 Ketua Pentaksir (surat + akuan)
   TEMPLAT_ID: '1UUWVebLVN7_rBaGWqRO1DYCpfIpbQvbYKvxMU2gW2kM',   // '2027 Nama Sahaja' (v6: nama bold, 6 tempat)
@@ -77,7 +79,7 @@ function hantar(p) {
   const barisId = sh.getLastRow();
   sh.getRange(barisId, LAJUR.ID).setValue(barisId);
 
-  const urlSurat = janaFail('SURAT LANTIKAN - ' + nama + ' - ' + jenis + ' - 2027', jenis, 'surat', nama);
+  const urlSurat = janaFail('SURAT LANTIKAN - ' + nama + ' - ' + jenis + ' - 2027', jenis, 'surat', nama, null, mapel);
   sh.getRange(barisId, LAJUR.FAIL_SURAT).setValue(urlSurat);
   // Akuan dijana selepas guru menekan YA (lihat jawab)
   return respon({ ok: true, id: barisId, status: ST.BELUM_JAWAB, penerimaan: ST.BELUM_JAWAB, fail: urlSurat, failAkuan: '', mesej: 'Surat lantikan telah dijana.' });
@@ -101,7 +103,7 @@ function jawab(p) {
     if (!urlAkuan) {
       const nama = rekod.sh.getRange(rekod.baris, LAJUR.NAMA).getValue();
       const jenis = rekod.sh.getRange(rekod.baris, LAJUR.JENIS).getValue();
-      urlAkuan = janaFail('AKUAN TERIMA - ' + nama + ' - ' + jenis + ' - 2027', jenis, 'akuan', nama);
+      urlAkuan = janaFail('AKUAN TERIMA - ' + nama + ' - ' + jenis + ' - 2027', jenis, 'akuan', nama, null, rekod.sh.getRange(rekod.baris, LAJUR.MP).getValue());
       rekod.sh.getRange(rekod.baris, LAJUR.FAIL_AKUAN).setValue(urlAkuan);
     }
     rekod.sh.getRange(rekod.baris, LAJUR.STATUS).setValue(ST.MENUNGGU);
@@ -133,7 +135,7 @@ function sahkan(p) {
   const mapel = rekod.sh.getRange(rekod.baris, LAJUR.MP).getValue();
   let urlAkuan = rekod.sh.getRange(rekod.baris, LAJUR.FAIL_AKUAN).getValue();
   try {
-    urlAkuan = janaFail('AKUAN TERIMA - ' + nama + ' - ' + jenis + ' - 2027', jenis, 'akuan', nama, { mapel: mapel, masa: cap, id: rekod.baris });
+    urlAkuan = janaFail('AKUAN TERIMA - ' + nama + ' - ' + jenis + ' - 2027', jenis, 'akuan', nama, { mapel: senaraiMapel(mapel), masa: cap, id: rekod.baris }, mapel);
     rekod.sh.getRange(rekod.baris, LAJUR.FAIL_AKUAN).setValue(urlAkuan);
   } catch (e) { /* kekalkan akuan sedia ada jika gagal */ }
   return respon({ ok: true, fail: urlAkuan, status: ST.SETUJU, penerimaan: 'SETUJU', akuan: 'AKUAN TERIMA DISAHKAN', pengesahan: cap, mesej: 'Penerimaan disahkan.' });
@@ -222,14 +224,14 @@ function cariPerenggan(body, fungsi) {
 }
 
 // Salin templat, gantikan placeholder, pilih bahagian (Pentaksir/Ketua, surat/akuan), eksport PDF.
-function janaFail(namaFail, jenis, bahagian, nama, rekodDigital) {
-  const folder = DriveApp.getFolderById(CONFIG.FOLDER_ID);
+function janaFail(namaFail, jenis, bahagian, nama, rekodDigital, mapel) {
+  const folder = DriveApp.getFolderById(bahagian === 'akuan' ? CONFIG.FOLDER_AKUAN : CONFIG.FOLDER_SURAT);
   const salinan = DriveApp.getFileById(CONFIG.TEMPLAT_ID).makeCopy(namaFail + ' (sementara)', folder);
   const doc = DocumentApp.openById(salinan.getId());
   const body = doc.getBody();
   body.setPageWidth(595.28).setPageHeight(841.89);   // A4 potret (21 x 29.7 cm)
 
-  const ganti = { NAMA: nama, RUJ: CONFIG.RUJ, TARIKH: CONFIG.TARIKH, TAHUN: CONFIG.TAHUN,
+  const ganti = { NAMA: nama, MATA_PELAJARAN: senaraiMapel(mapel), RUJ: CONFIG.RUJ, TARIKH: CONFIG.TARIKH, TAHUN: CONFIG.TAHUN,
                   PERTENGAHAN: CONFIG.PERTENGAHAN, AKHIR_SESI: CONFIG.AKHIR_SESI, AKHIR_REKOD: CONFIG.AKHIR_REKOD };
   Object.keys(ganti).forEach(k => body.replaceText('\\{\\{' + k + '\\}\\}', ganti[k]));
 
@@ -325,6 +327,14 @@ function tambahBlok(body, tajuk, perenggan) {
     p.editAsText().setFontSize(7.5).setBold(false);
     p.setSpacingBefore(0).setSpacingAfter(1).setLineSpacing(1).setAlignment(DocumentApp.HorizontalAlignment.JUSTIFY);
   });
+}
+
+// Senarai MP dengan koma, dan "dan" sebelum yang terakhir: "Sains, Matematik dan Sejarah"
+function senaraiMapel(mp) {
+  const a = (Array.isArray(mp) ? mp : String(mp || '').split(','))
+    .map((x) => String(x).trim()).filter(Boolean);
+  if (a.length <= 1) return a.join('');
+  return a.slice(0, -1).join(', ') + ' dan ' + a[a.length - 1];
 }
 
 function respon(obj) {
