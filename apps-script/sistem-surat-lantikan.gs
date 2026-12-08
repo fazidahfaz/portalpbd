@@ -10,7 +10,7 @@ const CONFIG = {
   FOLDER_AKUAN: '1AnHrANhOtfB_T5eOGL8iJCZXZqUd35Iu',   // folder AKUAN
   SHEET_NAME: 'DATA',
   // ID Google Doc templat 4 halaman: hal 1-2 Pentaksir (surat + akuan), hal 3-4 Ketua Pentaksir (surat + akuan)
-  TEMPLAT_ID: '1sugKdJu4jsenRZFghUIPWaViCYZJJVCcyR6HeyON5og',   // 'TEMPLAT SURAT LANTIKAN PBD 2027 (A4)'
+  TEMPLAT_ID: '1YkkruQfaZa1Jz0LHLsfmE2rfObLWl7n-94chyyCdpLA',   // '2027 Nama Sahaja s.u'
   TAHUN: '2027',
   RUJ: '[RUJ SURAT]',
   TARIKH: '22 Januari 2027',
@@ -227,7 +227,13 @@ function cariPerenggan(body, fungsi) {
 function janaFail(namaFail, jenis, bahagian, nama, rekodDigital, mapel) {
   const folder = DriveApp.getFolderById(bahagian === 'akuan' ? CONFIG.FOLDER_AKUAN : CONFIG.FOLDER_SURAT);
   const salinan = DriveApp.getFileById(CONFIG.TEMPLAT_ID).makeCopy(namaFail + ' (sementara)', folder);
-  const doc = DocumentApp.openById(salinan.getId());
+  // Salinan baharu kadang-kadang belum sedia; cuba semula sehingga 5 kali
+  let doc = null, ralat = null;
+  for (let cubaan = 0; cubaan < 5 && !doc; cubaan++) {
+    try { doc = DocumentApp.openById(salinan.getId()); }
+    catch (e) { ralat = e; Utilities.sleep(1500 * (cubaan + 1)); }
+  }
+  if (!doc) { try { salinan.setTrashed(true); } catch (e) {} throw ralat; }
   const body = doc.getBody();
 
   const ganti = { NAMA: nama, MATA_PELAJARAN: senaraiMapel(mapel), RUJ: CONFIG.RUJ, TARIKH: CONFIG.TARIKH, TAHUN: CONFIG.TAHUN,
