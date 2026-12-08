@@ -10,7 +10,16 @@ const CONFIG = {
   FOLDER_AKUAN: '1AnHrANhOtfB_T5eOGL8iJCZXZqUd35Iu',   // folder AKUAN
   SHEET_NAME: 'DATA',
   // ID Google Doc templat 4 halaman: hal 1-2 Pentaksir (surat + akuan), hal 3-4 Ketua Pentaksir (surat + akuan)
-  TEMPLAT_ID: '1vEWBLStUmFz2e1HQC2u0NGKXWCPzn-PDI6IdZjTfQA0',   // 'TEMPLAT SURAT LANTIKAN PBD 2027 v7' (salinan milik supbd)
+  TEMPLAT_ID: '1wX5VWzpDZua7FSCMMOlVcP1wU5yQYVlOv0UGsokSsa0',   // TEMPLAT SURAT LANTIKAN PBD 2027
+  UJI_TEMPLAT: {   // diagnostik sementara: semak templat mana boleh dibuka DocumentApp
+    V1: '16wGS6pS6UI2-aydoGi-saeogRIJFrwLWAdilTQlehrA', V2: '1fsFYSN5DPfa_lXAUHi8pEJllsDLtWrIOINN9OgZ7jss',
+    V3: '1IRqabXoN3ymUwlXF55g3OP0eRXIA75LMoQbbUnV0ce4', V4: '13vrLSU6RUKu5H0k_UG3ZW_MI2_oS3g4GuihrkU7H03Y',
+    V5: '1WZmsMY35gOBgE4RLym-yFKfrgMcF7mLkzQ09gAwpd5Q', BARU: '1wX5VWzpDZua7FSCMMOlVcP1wU5yQYVlOv0UGsokSsa0'
+  },
+  TEMPLAT_SENARAI: [
+    '1wX5VWzpDZua7FSCMMOlVcP1wU5yQYVlOv0UGsokSsa0',   // TEMPLAT SURAT LANTIKAN PBD 2027 (format baharu, milik supbd)
+    '1YkkruQfaZa1Jz0LHLsfmE2rfObLWl7n-94chyyCdpLA'    // 2027 Nama Sahaja s.u (sandaran)
+  ],
   TAHUN: '2027',
   RUJ: '[RUJ SURAT]',
   TARIKH: '22 Januari 2027',
@@ -225,15 +234,48 @@ function cariPerenggan(body, fungsi) {
 
 // Salin templat, gantikan placeholder, pilih bahagian (Pentaksir/Ketua, surat/akuan), eksport PDF.
 function janaFail(namaFail, jenis, bahagian, nama, rekodDigital, mapel) {
-  const folder = DriveApp.getFolderById(bahagian === 'akuan' ? CONFIG.FOLDER_AKUAN : CONFIG.FOLDER_SURAT);
-  const salinan = DriveApp.getFileById(CONFIG.TEMPLAT_ID).makeCopy(namaFail + ' (sementara)', folder);
-  // Salinan baharu kadang-kadang belum sedia; cuba semula sehingga 5 kali
-  let doc = null, ralat = null;
-  for (let cubaan = 0; cubaan < 5 && !doc; cubaan++) {
-    try { doc = DocumentApp.openById(salinan.getId()); }
-    catch (e) { ralat = e; Utilities.sleep(1500 * (cubaan + 1)); }
+  const ralat = [];
+  for (const idTemplat of CONFIG.TEMPLAT_SENARAI) {
+    const st = { langkah: 'mula', salinan: null, ralatSebelum: ralat.slice() };
+    try {
+      return janaDariTemplat(idTemplat, st, namaFail, jenis, bahagian, nama, rekodDigital, mapel);
+    } catch (e) {
+      ralat.push(idTemplat.slice(0, 6) + ' @' + st.langkah + ': ' + (e && e.message ? e.message : e));
+      if (st.salinan) { try { st.salinan.setTrashed(true); } catch (x) {} }
+    }
   }
-  if (!doc) { try { salinan.setTrashed(true); } catch (e) {} throw ralat; }
+  throw new Error(ralat.join(' || '));
+}
+
+function ujiTemplat(folder) {
+  const hasil = [];
+  Object.keys(CONFIG.UJI_TEMPLAT || {}).forEach(k => {
+    let s = null;
+    try {
+      s = DriveApp.getFileById(CONFIG.UJI_TEMPLAT[k]).makeCopy('UJI ' + k + ' (sementara)', folder);
+      try { DocumentApp.openById(s.getId()); hasil.push(k + ':OK'); }
+      catch (e) { hasil.push(k + ':GAGAL buka'); }
+    } catch (e) { hasil.push(k + ':GAGAL salin'); }
+    if (s) { try { s.setTrashed(true); } catch (e) {} }
+  });
+  return hasil.join(' ');
+}
+
+function janaDariTemplat(idTemplat, st, namaFail, jenis, bahagian, nama, rekodDigital, mapel) {
+  st.langkah = 'folder';
+  const folder = DriveApp.getFolderById(bahagian === 'akuan' ? CONFIG.FOLDER_AKUAN : CONFIG.FOLDER_SURAT);
+  st.langkah = 'salin';
+  const salinan = DriveApp.getFileById(idTemplat).makeCopy(namaFail + ' (sementara)', folder);
+  st.salinan = salinan;
+  st.langkah = 'buka';
+  let doc = null, e0 = null;
+  for (let cubaan = 0; cubaan < 3 && !doc; cubaan++) {
+    try { doc = DocumentApp.openById(salinan.getId()); }
+    catch (e) { e0 = e; Utilities.sleep(1200 * (cubaan + 1)); }
+  }
+  if (!doc) throw e0;
+  const templatDipakai = idTemplat;
+  st.langkah = 'isi';
   const body = doc.getBody();
 
   const ganti = { NAMA: nama, MATA_PELAJARAN: senaraiMapel(mapel), RUJ: CONFIG.RUJ, TARIKH: CONFIG.TARIKH, TAHUN: CONFIG.TAHUN,
@@ -304,12 +346,20 @@ function janaFail(namaFail, jenis, bahagian, nama, rekodDigital, mapel) {
     }
   }
 
+  st.langkah = 'simpan';
   doc.saveAndClose();
+  st.langkah = 'eksport PDF';
   const pdf = DriveApp.getFileById(doc.getId()).getAs(MimeType.PDF).setName(namaFail + '.pdf');
+  st.langkah = 'cipta PDF';
   const fail = folder.createFile(pdf);
+  let uji = '';
+  if (bahagian === 'surat') { try { uji = ' | UJI: ' + ujiTemplat(folder); } catch (e) { uji = ' | UJI ralat: ' + e; } }
+  try { fail.setDescription('Templat: ' + templatDipakai + (st.ralatSebelum.length ? ' | Gagal: ' + st.ralatSebelum.join(' || ') : '') + uji); } catch (e) {}
   // PDF boleh dilihat oleh sesiapa yang ada pautan (diperlukan untuk pratonton di borang)
-  fail.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
-  DriveApp.getFileById(doc.getId()).setTrashed(true);
+  st.langkah = 'kongsi PDF';
+  try { fail.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); } catch (e) { console.log('Kongsi gagal: ' + e); }
+  st.langkah = 'buang salinan';
+  try { DriveApp.getFileById(doc.getId()).setTrashed(true); } catch (e) { console.log('Buang salinan gagal: ' + e); }
   return fail.getUrl();
 }
 
