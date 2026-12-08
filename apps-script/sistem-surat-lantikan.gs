@@ -10,7 +10,7 @@ const CONFIG = {
   FOLDER_AKUAN: '1AnHrANhOtfB_T5eOGL8iJCZXZqUd35Iu',   // folder AKUAN
   SHEET_NAME: 'DATA',
   // ID Google Doc templat 4 halaman: hal 1-2 Pentaksir (surat + akuan), hal 3-4 Ketua Pentaksir (surat + akuan)
-  TEMPLAT_ID: '1YkkruQfaZa1Jz0LHLsfmE2rfObLWl7n-94chyyCdpLA',   // '2027 Nama Sahaja s.u'
+  TEMPLAT_ID: '1aHgPn6-n4osdcLYytlKGkAWlJh5fpMfB31uo2ClTGuY',   // 'TEMPLAT SURAT LANTIKAN PBD 2027 v7'
   TAHUN: '2027',
   RUJ: '[RUJ SURAT]',
   TARIKH: '22 Januari 2027',
@@ -239,7 +239,6 @@ function janaFail(namaFail, jenis, bahagian, nama, rekodDigital, mapel) {
   const ganti = { NAMA: nama, MATA_PELAJARAN: senaraiMapel(mapel), RUJ: CONFIG.RUJ, TARIKH: CONFIG.TARIKH, TAHUN: CONFIG.TAHUN,
                   PERTENGAHAN: CONFIG.PERTENGAHAN, AKHIR_SESI: CONFIG.AKHIR_SESI, AKHIR_REKOD: CONFIG.AKHIR_REKOD };
   samakanFonMapel(body);
-  rapatKanan(doc, body);
   // Baris nama penerima sentiasa rata kiri (elak perkataan terpisah jauh bila templat guna justify)
   for (let i = 0; i < body.getNumChildren(); i++) {
     const el = body.getChild(i);
@@ -284,18 +283,26 @@ function janaFail(namaFail, jenis, bahagian, nama, rekodDigital, mapel) {
   } else {
     potong(body, rfIdx, body.getNumChildren());
   }
-  padatkan(body);
   satuHalaman(body);
-  if (bahagian === 'surat') tambahBlok(body, 'MAKLUMAN PELANTIKAN DIGITAL', [
-    'Surat pelantikan ini dikeluarkan secara digital. Penerima dikehendaki menyemak maklumat pelantikan dan membuat pengesahan penerimaan melalui Sistem Pengurusan Surat Lantikan PBD SMK Lunas.',
-    'Pengesahan penerimaan yang dibuat melalui sistem akan direkodkan sebagai bukti penerimaan pelantikan.'
-  ]);
-  if (bahagian === 'akuan' && rekodDigital) tambahBlok(body, 'PENGESAHAN PENERIMAAN SECARA DIGITAL', [
-    'Akuan penerimaan ini dibuat secara elektronik melalui Sistem Pengurusan Surat Lantikan PBD SMK Lunas.',
-    'Pengesahan ini direkodkan bersama nama penerima serta tarikh dan masa pengesahan sebagai rekod rasmi penerimaan pelantikan.',
-    'Rekod Pengesahan Digital — Nama: ' + nama + ' | Jawatan: ' + jenis + ' | Mata Pelajaran: ' + rekodDigital.mapel
-      + ' | Status: SETUJU MENERIMA | Tarikh dan Masa Pengesahan: ' + rekodDigital.masa + ' | ID Rekod: ' + rekodDigital.id + ' | Versi surat: 2027'
-  ]);
+  // Footer templat = makluman pelantikan digital. Untuk akuan, tukar kepada teks pengesahan digital.
+  if (bahagian === 'akuan') {
+    const kaki = doc.getFooter();
+    if (kaki) {
+      const teks = ['PENGESAHAN PENERIMAAN SECARA DIGITAL',
+        'Akuan penerimaan ini dibuat secara elektronik melalui Sistem Pengurusan Surat Lantikan PBD SMK Lunas.',
+        'Pengesahan ini direkodkan bersama nama penerima serta tarikh dan masa pengesahan sebagai rekod rasmi penerimaan pelantikan.'];
+      if (rekodDigital) teks.push('Rekod Pengesahan Digital — Nama: ' + nama + ' | Jawatan: ' + jenis + ' | Mata Pelajaran: ' + rekodDigital.mapel
+        + ' | Status: SETUJU MENERIMA | Tarikh dan Masa: ' + rekodDigital.masa + ' | ID Rekod: ' + rekodDigital.id);
+      const pp = [];
+      for (let i = 0; i < kaki.getNumChildren(); i++) if (kaki.getChild(i).getType() === DocumentApp.ElementType.PARAGRAPH) pp.push(kaki.getChild(i).asParagraph());
+      teks.forEach((t, k) => {
+        let p = pp[k];
+        if (!p) { p = kaki.appendParagraph(''); pp.push(p); }
+        p.editAsText().setText(t);
+        p.editAsText().setFontFamily('Arial').setFontSize(7).setBold(k === 0);
+      });
+    }
+  }
 
   doc.saveAndClose();
   const pdf = DriveApp.getFileById(doc.getId()).getAs(MimeType.PDF).setName(namaFail + '.pdf');
