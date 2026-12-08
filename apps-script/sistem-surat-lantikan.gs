@@ -240,6 +240,13 @@ function janaFail(namaFail, jenis, bahagian, nama, rekodDigital, mapel) {
                   PERTENGAHAN: CONFIG.PERTENGAHAN, AKHIR_SESI: CONFIG.AKHIR_SESI, AKHIR_REKOD: CONFIG.AKHIR_REKOD };
   samakanFonMapel(body);
   rapatKanan(doc, body);
+  // Baris nama penerima sentiasa rata kiri (elak perkataan terpisah jauh bila templat guna justify)
+  for (let i = 0; i < body.getNumChildren(); i++) {
+    const el = body.getChild(i);
+    if (el.getType() === DocumentApp.ElementType.PARAGRAPH && el.asParagraph().getText().replace(/[\u200B\s]+/g, ' ').trim() === String(nama).trim()) {
+      el.asParagraph().setAlignment(DocumentApp.HorizontalAlignment.LEFT);
+    }
+  }
   Object.keys(ganti).forEach(k => body.replaceText('\\{\\{' + k + '\\}\\}', ganti[k]));
 
   // 1. Pisahkan blok Pentaksir (hal 1-2) dan Ketua (hal 3-4) pada "Ruj. Kami" sebelum "PELANTIKAN SEBAGAI KETUA".
