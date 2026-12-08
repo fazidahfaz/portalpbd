@@ -936,8 +936,6 @@ a.logo { display: block; cursor: pointer; }
   min-height: 380px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
   padding: 40px 44px !important; border-radius: 20px !important;
   background:
-    linear-gradient(90deg, rgba(11, 25, 60, 1) 0%, rgba(11, 25, 60, 0.95) 38%, rgba(11, 25, 60, 0.55) 55%, rgba(11, 25, 60, 0.35) 100%),
-    url('assets/hero-smk-lunas.jpg') right 76% / 62% auto no-repeat,
     linear-gradient(135deg, #0b1f4b, #12346f) !important;
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
   text-align: left;
@@ -958,9 +956,7 @@ a.logo { display: block; cursor: pointer; }
 .welcome-actions .btn-ghost-terang:hover { background: #22c3e6 !important; border-color: #22c3e6 !important; color: #06223a !important; }
 @media (max-width: 720px) {
   .welcome { min-height: 320px; padding: 28px 22px !important;
-    background:
-      linear-gradient(180deg, rgba(11, 25, 60, 0.85) 0%, rgba(11, 25, 60, 0.65) 60%, rgba(11, 25, 60, 0.35) 100%),
-      url('assets/hero-smk-lunas.jpg') center 85% / cover no-repeat #0b1f4b !important; }
+    background: linear-gradient(135deg, #0b1f4b, #12346f) !important; }
   .welcome-actions { flex-direction: column; align-items: stretch; width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { .welcome > * { animation: none; } }
@@ -975,4 +971,21 @@ body {
 @media (max-width: 720px) {
   /* telefon: background-attachment fixed tidak disokong dengan baik */
   body { background-attachment: scroll, scroll, scroll !important; background-size: auto, cover, auto !important; }
+}
+
+/* Hero: gambar dengan peralihan pudar yang lancar (tiada garis tepi) */
+.welcome::before {
+  content: ""; position: absolute; top: 0; right: 0; bottom: 0; width: 66%; z-index: 0; pointer-events: none;
+  background: url('assets/hero-smk-lunas.jpg') right 83% / cover no-repeat;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.35) 22%, rgba(0,0,0,.85) 50%, #000 75%);
+          mask-image: linear-gradient(90deg, transparent 0%, rgba(0,0,0,.35) 22%, rgba(0,0,0,.85) 50%, #000 75%);
+}
+.welcome::after {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(11,25,60,.55) 0%, rgba(11,25,60,.30) 55%, rgba(11,25,60,.20) 100%);
+}
+@media (max-width: 720px) {
+  .welcome::before { width: 100%; background-position: center 85%;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,.35), #000 70%); mask-image: linear-gradient(180deg, rgba(0,0,0,.35), #000 70%); }
+  .welcome::after { background: linear-gradient(180deg, rgba(11,25,60,.85) 0%, rgba(11,25,60,.55) 65%, rgba(11,25,60,.35) 100%); }
 }
