@@ -10,7 +10,7 @@ const CONFIG = {
   FOLDER_AKUAN: '1AnHrANhOtfB_T5eOGL8iJCZXZqUd35Iu',   // folder AKUAN
   SHEET_NAME: 'DATA',
   // ID Google Doc templat 4 halaman: hal 1-2 Pentaksir (surat + akuan), hal 3-4 Ketua Pentaksir (surat + akuan)
-  TEMPLAT_ID: '1YkkruQfaZa1Jz0LHLsfmE2rfObLWl7n-94chyyCdpLA',   // '2027 Nama Sahaja s.u'
+  TEMPLAT_ID: '1sugKdJu4jsenRZFghUIPWaViCYZJJVCcyR6HeyON5og',   // 'TEMPLAT SURAT LANTIKAN PBD 2027 (A4)'
   TAHUN: '2027',
   RUJ: '[RUJ SURAT]',
   TARIKH: '22 Januari 2027',
