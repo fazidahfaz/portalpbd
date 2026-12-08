@@ -238,6 +238,7 @@ function janaFail(namaFail, jenis, bahagian, nama, rekodDigital, mapel) {
 
   const ganti = { NAMA: nama, MATA_PELAJARAN: senaraiMapel(mapel), RUJ: CONFIG.RUJ, TARIKH: CONFIG.TARIKH, TAHUN: CONFIG.TAHUN,
                   PERTENGAHAN: CONFIG.PERTENGAHAN, AKHIR_SESI: CONFIG.AKHIR_SESI, AKHIR_REKOD: CONFIG.AKHIR_REKOD };
+  samakanFonMapel(body);
   Object.keys(ganti).forEach(k => body.replaceText('\\{\\{' + k + '\\}\\}', ganti[k]));
 
   // 1. Pisahkan blok Pentaksir (hal 1-2) dan Ketua (hal 3-4) pada "Ruj. Kami" sebelum "PELANTIKAN SEBAGAI KETUA".
@@ -275,6 +276,7 @@ function janaFail(namaFail, jenis, bahagian, nama, rekodDigital, mapel) {
   } else {
     potong(body, rfIdx, body.getNumChildren());
   }
+  padatkan(body);
   satuHalaman(body);
   if (bahagian === 'surat') tambahBlok(body, 'MAKLUMAN PELANTIKAN DIGITAL', [
     'Surat pelantikan ini dikeluarkan secara digital. Penerima dikehendaki menyemak maklumat pelantikan dan membuat pengesahan penerimaan melalui Sistem Pengurusan Surat Lantikan PBD SMK Lunas.',
@@ -340,6 +342,37 @@ function senaraiMapel(mp) {
     .map((x) => String(x).trim()).filter(Boolean);
   if (a.length <= 1) return a.join('');
   return a.slice(0, -1).join(', ') + ' dan ' + a[a.length - 1];
+}
+
+// Fon {{MATA_PELAJARAN}} disamakan dengan teks surat (templat guna fon kod).
+function samakanFonMapel(body) {
+  let fon = null;
+  const rujuk = body.findText('Sekolah Menengah Kebangsaan Lunas');
+  if (rujuk) fon = rujuk.getElement().asText().getFontFamily(rujuk.getStartOffset());
+  if (!fon) return;
+  let jumpa = body.findText('\\{\\{MATA_PELAJARAN\\}\\}');
+  while (jumpa) {
+    jumpa.getElement().asText().setFontFamily(jumpa.getStartOffset(), jumpa.getEndOffsetInclusive(), fon);
+    jumpa = body.findText('\\{\\{MATA_PELAJARAN\\}\\}', jumpa);
+  }
+}
+
+// Muatkan surat/akuan dalam satu halaman: buang baris kosong, jarak baris tunggal, jarak 6pt selepas perenggan.
+function padatkan(body) {
+  for (let i = body.getNumChildren() - 2; i >= 0; i--) {
+    const el = body.getChild(i);
+    if (el.getType() !== DocumentApp.ElementType.PARAGRAPH) continue;
+    const p = el.asParagraph();
+    let adaImej = p.getPositionedImages().length > 0;
+    for (let j = 0; j < p.getNumChildren() && !adaImej; j++) {
+      const t = p.getChild(j).getType();
+      if (t === DocumentApp.ElementType.INLINE_IMAGE || t === DocumentApp.ElementType.INLINE_DRAWING) adaImej = true;
+    }
+    if (p.getText().trim() === '' && !adaImej) {
+      try { body.removeChild(p); continue; } catch (e) {}
+    }
+    p.setLineSpacing(1).setSpacingBefore(0).setSpacingAfter(6);
+  }
 }
 
 function respon(obj) {
