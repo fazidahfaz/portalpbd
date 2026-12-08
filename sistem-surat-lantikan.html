@@ -156,10 +156,10 @@
     background:rgba(250,204,21,.55); border-radius:2px; }
   #bahagian-borang { transform:rotate(-.4deg) !important; background:#fffdf7 !important; }
   #bahagian-status { transform:rotate(-1.2deg) !important; background:#fef3c7 !important; }
-  #bahagian-surat { transform:rotate(.6deg) !important; background:#fff !important; }
+  #bahagian-surat { transform:none !important; background:#fff !important; }
   #bahagian-soalan { transform:rotate(-.8deg) !important; background:#dcfce7 !important; }
   #bahagian-tidak { transform:rotate(.8deg) !important; background:#fee2e2 !important; }
-  #bahagian-akuan { transform:rotate(-.5deg) !important; background:#fff !important; }
+  #bahagian-akuan { transform:none !important; background:#fff !important; }
   #bahagian-pengesahan { transform:rotate(.9deg) !important; background:#e0f2fe !important; }
   #bahagian-tindakan { transform:rotate(-.7deg) !important; background:#fce7f3 !important; }
   #bahagian-soalan::before, #bahagian-pengesahan::before { background:rgba(244,114,182,.5); }
@@ -565,7 +565,7 @@
     if (!nama) return papar('ralat', 'Sila isi nama penuh guru.');
     if (senaraiMp.length === 0) return papar('ralat', 'Sila pilih sekurang-kurangnya satu mata pelajaran.');
     const btn = $('btnJana');
-    btn.disabled = true; btn.textContent = 'Menjana...';
+    btn.disabled = true; btn.textContent = 'Menjana... (30–60 saat, jangan tekan semula)';
     try {
       const hasil = await hantarPelayan({ tindakan: 'hantar', nama, jenis, mapel: JSON.stringify(senaraiMp) });
       if (!hasil.ok) return papar('ralat', hasil.mesej || 'Berlaku ralat.');

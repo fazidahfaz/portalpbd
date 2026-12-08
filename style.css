@@ -929,3 +929,50 @@ a.logo { display: block; cursor: pointer; }
 @media (max-width: 560px) { .logo { width: 52px !important; height: 54px !important; flex-basis: 52px !important; } .hero h1 { font-size: 17px; } }
 
 .tab .ikon-rumah { vertical-align: -3px; margin-right: 4px; }
+
+/* ===== HERO SECTION: gambar sebenar SMK Lunas ===== */
+.welcome {
+  position: relative; overflow: hidden;
+  min-height: 380px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+  padding: 40px 44px !important; border-radius: 20px !important;
+  background:
+    linear-gradient(90deg, rgba(11, 25, 60, 1) 0%, rgba(11, 25, 60, 0.95) 38%, rgba(11, 25, 60, 0.55) 55%, rgba(11, 25, 60, 0.35) 100%),
+    url('assets/hero-smk-lunas.jpg') right 76% / 62% auto no-repeat,
+    linear-gradient(135deg, #0b1f4b, #12346f) !important;
+  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Arial, sans-serif;
+  text-align: left;
+}
+.welcome > * { position: relative; z-index: 1; max-width: 620px; animation: heroMasuk .9s ease-out both; }
+.welcome > h2 { animation-delay: .12s; }
+.welcome > p { animation-delay: .24s; }
+.welcome > .welcome-actions { animation-delay: .36s; }
+@keyframes heroMasuk { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.welcome h2 { font-family: inherit; font-weight: 800 !important; color: #fff; font-size: clamp(26px, 4vw, 42px) !important; line-height: 1.15; text-shadow: 0 2px 12px rgba(0,0,0,.35); }
+.welcome h2 span { color: #22c3e6; }
+.welcome p { color: #e2ecff !important; font-size: 15.5px !important; line-height: 1.6; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+.welcome-tag { background: rgba(34, 195, 230, .18) !important; border-color: rgba(34, 195, 230, .6) !important; color: #7fe3f7 !important; }
+.welcome-actions .btn { font-family: inherit; font-weight: 700; border-radius: 12px; transition: transform .15s ease, box-shadow .15s ease, background .15s ease; }
+.welcome-actions .btn-aksen { background: #22c3e6 !important; border-color: #22c3e6 !important; color: #06223a !important; }
+.welcome-actions .btn-ghost-terang { background: rgba(255,255,255,.12) !important; border: 1.5px solid rgba(255,255,255,.7) !important; color: #fff !important; backdrop-filter: blur(4px); }
+.welcome-actions .btn:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(34,195,230,.35); }
+.welcome-actions .btn-ghost-terang:hover { background: #22c3e6 !important; border-color: #22c3e6 !important; color: #06223a !important; }
+@media (max-width: 720px) {
+  .welcome { min-height: 320px; padding: 28px 22px !important;
+    background:
+      linear-gradient(180deg, rgba(11, 25, 60, 0.85) 0%, rgba(11, 25, 60, 0.65) 60%, rgba(11, 25, 60, 0.35) 100%),
+      url('assets/hero-smk-lunas.jpg') center 85% / cover no-repeat #0b1f4b !important; }
+  .welcome-actions { flex-direction: column; align-items: stretch; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { .welcome > * { animation: none; } }
+
+/* ===== Latar seluruh portal: gambar SMK Lunas (pudar) ===== */
+body {
+  background:
+    linear-gradient(180deg, rgba(238, 244, 251, 0.90) 0%, rgba(238, 244, 251, 0.94) 100%),
+    url('assets/hero-smk-lunas.jpg') center 70% / cover no-repeat fixed,
+    #eef4fb !important;
+}
+@media (max-width: 720px) {
+  /* telefon: background-attachment fixed tidak disokong dengan baik */
+  body { background-attachment: scroll, scroll, scroll !important; background-size: auto, cover, auto !important; }
+}

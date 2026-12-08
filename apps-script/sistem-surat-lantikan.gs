@@ -10,15 +10,9 @@ const CONFIG = {
   FOLDER_AKUAN: '1AnHrANhOtfB_T5eOGL8iJCZXZqUd35Iu',   // folder AKUAN
   SHEET_NAME: 'DATA',
   // ID Google Doc templat 4 halaman: hal 1-2 Pentaksir (surat + akuan), hal 3-4 Ketua Pentaksir (surat + akuan)
-  TEMPLAT_ID: '1wX5VWzpDZua7FSCMMOlVcP1wU5yQYVlOv0UGsokSsa0',   // TEMPLAT SURAT LANTIKAN PBD 2027
-  UJI_TEMPLAT: {   // diagnostik sementara: semak templat mana boleh dibuka DocumentApp
-    V1: '16wGS6pS6UI2-aydoGi-saeogRIJFrwLWAdilTQlehrA', V2: '1fsFYSN5DPfa_lXAUHi8pEJllsDLtWrIOINN9OgZ7jss',
-    V3: '1IRqabXoN3ymUwlXF55g3OP0eRXIA75LMoQbbUnV0ce4', V4: '13vrLSU6RUKu5H0k_UG3ZW_MI2_oS3g4GuihrkU7H03Y',
-    V5: '1WZmsMY35gOBgE4RLym-yFKfrgMcF7mLkzQ09gAwpd5Q', BARU: '1wX5VWzpDZua7FSCMMOlVcP1wU5yQYVlOv0UGsokSsa0'
-  },
+  TEMPLAT_ID: '1YkkruQfaZa1Jz0LHLsfmE2rfObLWl7n-94chyyCdpLA',   // 2027 Nama Sahaja s.u
   TEMPLAT_SENARAI: [
-    '1wX5VWzpDZua7FSCMMOlVcP1wU5yQYVlOv0UGsokSsa0',   // TEMPLAT SURAT LANTIKAN PBD 2027 (format baharu, milik supbd)
-    '1YkkruQfaZa1Jz0LHLsfmE2rfObLWl7n-94chyyCdpLA'    // 2027 Nama Sahaja s.u (sandaran)
+    '1YkkruQfaZa1Jz0LHLsfmE2rfObLWl7n-94chyyCdpLA'    // 2027 Nama Sahaja s.u (dibina semula oleh binaTemplat)
   ],
   TAHUN: '2027',
   RUJ: '[RUJ SURAT]',
@@ -82,6 +76,21 @@ function hantar(p) {
     return respon({ ok: false, mesej: 'Sila lengkapkan nama dan sekurang-kurangnya satu mata pelajaran.' });
   }
   const sh = getSheet();
+  // Elak rekod berganda: jika nama + jawatan yang sama dihantar dalam 15 minit lepas, pulangkan rekod itu.
+  const akhir = sh.getLastRow();
+  if (akhir > 1) {
+    const mula = Math.max(2, akhir - 30);
+    const data = sh.getRange(mula, 1, akhir - mula + 1, sh.getLastColumn()).getValues();
+    for (let i = data.length - 1; i >= 0; i--) {
+      const v = data[i];
+      const baru = v[LAJUR.MASA - 1] instanceof Date && (Date.now() - v[LAJUR.MASA - 1].getTime()) < 15 * 60 * 1000;
+      if (baru && String(v[LAJUR.NAMA - 1]).trim().toLowerCase() === nama.toLowerCase() && v[LAJUR.JENIS - 1] === jenis && v[LAJUR.FAIL_SURAT - 1]) {
+        const b = mula + i;
+        return respon({ ok: true, id: b, status: normStatus(v[LAJUR.STATUS - 1]), penerimaan: normStatus(v[LAJUR.PENERIMAAN - 1]),
+          fail: v[LAJUR.FAIL_SURAT - 1], failAkuan: v[LAJUR.FAIL_AKUAN - 1] || '', mesej: 'Surat lantikan anda sudah dijana sebelum ini.' });
+      }
+    }
+  }
   const id = sh.getLastRow();                       // ID = nombor baris rekod
   const masa = new Date();
   sh.appendRow([id, masa, jenis, nama, mapel.join(', '), ST.BELUM_JAWAB, ST.BELUM_JAWAB, 'BELUM DIJANA', '', '', '']);
@@ -247,20 +256,6 @@ function janaFail(namaFail, jenis, bahagian, nama, rekodDigital, mapel) {
   throw new Error(ralat.join(' || '));
 }
 
-function ujiTemplat(folder) {
-  const hasil = [];
-  Object.keys(CONFIG.UJI_TEMPLAT || {}).forEach(k => {
-    let s = null;
-    try {
-      s = DriveApp.getFileById(CONFIG.UJI_TEMPLAT[k]).makeCopy('UJI ' + k + ' (sementara)', folder);
-      try { DocumentApp.openById(s.getId()); hasil.push(k + ':OK'); }
-      catch (e) { hasil.push(k + ':GAGAL buka'); }
-    } catch (e) { hasil.push(k + ':GAGAL salin'); }
-    if (s) { try { s.setTrashed(true); } catch (e) {} }
-  });
-  return hasil.join(' ');
-}
-
 function janaDariTemplat(idTemplat, st, namaFail, jenis, bahagian, nama, rekodDigital, mapel) {
   st.langkah = 'folder';
   const folder = DriveApp.getFolderById(bahagian === 'akuan' ? CONFIG.FOLDER_AKUAN : CONFIG.FOLDER_SURAT);
@@ -352,8 +347,7 @@ function janaDariTemplat(idTemplat, st, namaFail, jenis, bahagian, nama, rekodDi
   const pdf = DriveApp.getFileById(doc.getId()).getAs(MimeType.PDF).setName(namaFail + '.pdf');
   st.langkah = 'cipta PDF';
   const fail = folder.createFile(pdf);
-  let uji = '';
-  if (bahagian === 'surat') { try { uji = ' | UJI: ' + ujiTemplat(folder); } catch (e) { uji = ' | UJI ralat: ' + e; } }
+  const uji = '';
   try { fail.setDescription('Templat: ' + templatDipakai + (st.ralatSebelum.length ? ' | Gagal: ' + st.ralatSebelum.join(' || ') : '') + uji); } catch (e) {}
   // PDF boleh dilihat oleh sesiapa yang ada pautan (diperlukan untuk pratonton di borang)
   st.langkah = 'kongsi PDF';
@@ -488,4 +482,205 @@ function rapatKanan(doc, body) {
 
 function respon(obj) {
   return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+}
+
+
+// ============================================================================
+// BINA TEMPLAT (jalankan SEKALI dari editor: pilih "binaTemplat" → Run)
+// Menulis semula isi templat s.u dalam format satu halaman A4:
+// margin 1.4 cm, Arial 10, kop sebaris logo, jadual di tengah, makluman digital di footer.
+// Satu salinan sandaran templat asal dibuat dahulu dalam folder yang sama.
+// ============================================================================
+function binaTemplat() {
+  const fail = DriveApp.getFileById(CONFIG.TEMPLAT_ID);
+  const induk = fail.getParents().hasNext() ? fail.getParents().next() : DriveApp.getRootFolder();
+  fail.makeCopy(fail.getName() + ' (SANDARAN ' + Utilities.formatDate(new Date(), 'Asia/Kuala_Lumpur', 'yyyyMMdd HHmm') + ')', induk);
+
+  const doc = DocumentApp.openById(CONFIG.TEMPLAT_ID);
+  const body = doc.getBody();
+  const CM = 28.3465, M = 1.4 * CM;
+  body.setPageWidth(595.28).setPageHeight(841.89)
+      .setMarginTop(M).setMarginBottom(M).setMarginLeft(M).setMarginRight(M);
+
+  const FON = 'Arial', SZ = 10, G = 8;
+  const J = DocumentApp.HorizontalAlignment;
+  const gaya = (p, o) => {
+    o = o || {};
+    p.setSpacingBefore(o.sebelum || 0.1).setSpacingAfter(0.1).setLineSpacing(1)
+     .setIndentStart(o.indent || 0).setIndentFirstLine(o.indentPertama === undefined ? (o.indent || 0) : o.indentPertama).setIndentEnd(0)
+     .setAlignment(o.jajar || J.JUSTIFY);
+    const A = DocumentApp.Attribute, at = {};
+    at[A.FONT_FAMILY] = FON; at[A.FONT_SIZE] = o.saiz || SZ; at[A.BOLD] = !!o.tebal; at[A.ITALIC] = false;
+    at[A.UNDERLINE] = false; at[A.FOREGROUND_COLOR] = '#000000';
+    at[A.SPACING_BEFORE] = o.sebelum || 0.1; at[A.SPACING_AFTER] = 0.1; at[A.LINE_SPACING] = 1;
+    p.setAttributes(at);
+    const t = p.editAsText();
+    if (t.getText().length) t.setFontFamily(0, t.getText().length - 1, FON).setFontSize(0, t.getText().length - 1, o.saiz || SZ).setBold(0, t.getText().length - 1, !!o.tebal);
+    return p;
+  };
+  const para = (teks, o) => gaya(body.appendParagraph(teks), o);
+  const tebalSebahagian = (p, teks) => {   // tebalkan sebahagian teks dalam perenggan
+    const t = p.editAsText(), i = t.getText().indexOf(teks);
+    if (i >= 0) t.setBold(i, i + teks.length - 1, true);
+  };
+  const bernombor = (n, teks) => para(n + '\t' + teks, { sebelum: G, indent: 0, indentPertama: 0 });
+
+  const rujTarikh = () => { para('Ruj. Kami : SMKL 600-4/2/4 (     )', { jajar: J.RIGHT }); para('Tarikh : 22 Januari 2027', { jajar: J.RIGHT }); };
+  const penerima = () => {
+    para('{{NAMA}}', { sebelum: G, jajar: J.LEFT, tebal: true });
+    tebalSebahagian(para('Mata Pelajaran : {{MATA_PELAJARAN}}', { jajar: J.LEFT }), '{{MATA_PELAJARAN}}');
+    para('Sekolah Menengah Kebangsaan Lunas,', { jajar: J.LEFT });
+    para('09600 Lunas, Kedah.', { jajar: J.LEFT });
+  };
+  const alamatPengetua = () => {
+    para('Pengetua,', { sebelum: G, jajar: J.LEFT });
+    para('Sekolah Menengah Kebangsaan Lunas,', { jajar: J.LEFT });
+    para('09600 Lunas, Kedah.', { jajar: J.LEFT });
+  };
+  const penutup = (pengetua, namaAkuan) => {
+    para('Sekian, terima kasih.', { sebelum: G });
+    para('"MALAYSIA MADANI"', { sebelum: G, tebal: true, jajar: J.LEFT });
+    para('"BERKHIDMAT UNTUK NEGARA"', { tebal: true, jajar: J.LEFT });
+    para('"PENDIDIKAN CEMERLANG KEDAH GEMILANG"', { tebal: true, jajar: J.LEFT });
+    para('Saya yang menjalankan amanah,', { sebelum: G, jajar: J.LEFT });
+    if (pengetua) {
+      para('HALIFAH BINTI KASIM', { sebelum: 28, tebal: true, jajar: J.LEFT });
+      para('Pengetua', { jajar: J.LEFT });
+      para('Sekolah Menengah Kebangsaan Lunas', { jajar: J.LEFT });
+      para('Kedah Darul Aman', { jajar: J.LEFT });
+    }
+    if (namaAkuan) {
+      para('.......................................................', { sebelum: 28, jajar: J.LEFT });
+      para('({{NAMA}})', { tebal: true, jajar: J.LEFT });
+    }
+  };
+  const jadual = () => {
+    const data = [
+      ['Perkara', 'Tarikh Pelaksanaan'],
+      ['Pelaksanaan PBD – Membina instrumen dan mentaksir murid berdasarkan Tahap Penguasaan dalam DSKP', 'Sepanjang tahun'],
+      ['Perekodan dan pelaporan PBD dalam Modul SPPB bagi pertengahan tahun 2027', '29 Jun hingga 30 Julai 2027'],
+      ['Pelaksanaan Pentaksiran Akhir Sesi Akademik 2027', '12 Oktober hingga 6 November 2027'],
+      ['Perekodan dan pelaporan PBD dalam Modul SPPB bagi akhir 2027', '12 Oktober hingga 20 November 2027']
+    ];
+    para('', { sebelum: 0 });
+    const t = body.appendTable(data);
+    t.setBorderWidth(1).setBorderColor('#000000');
+    t.setColumnWidth(0, 330).setColumnWidth(1, 150);
+    for (let r = 0; r < t.getNumRows(); r++) {
+      for (let c = 0; c < 2; c++) {
+        const sel = t.getCell(r, c);
+        sel.setPaddingTop(1).setPaddingBottom(1).setPaddingLeft(4).setPaddingRight(4)
+           .setVerticalAlignment(DocumentApp.VerticalAlignment.CENTER);
+        for (let k = 0; k < sel.getNumChildren(); k++) {
+          const p = sel.getChild(k).asParagraph();
+          gaya(p, { jajar: (r === 0 || c === 1) ? J.CENTER : J.LEFT, tebal: r === 0 });
+        }
+      }
+    }
+  };
+
+  // Kosongkan badan templat
+  body.appendParagraph('');
+  while (body.getNumChildren() > 1) body.removeChild(body.getChild(0));
+  const pertama = body.getChild(0).asParagraph();
+
+  // 1. Surat Pentaksir
+  rujTarikh(); penerima();
+  para('Tuan/Puan,', { sebelum: G, jajar: J.LEFT });
+  para('PELANTIKAN SEBAGAI PENTAKSIR PENTAKSIRAN BILIK DARJAH (PBD) BAGI TAHUN 2027', { sebelum: G, tebal: true, jajar: J.LEFT });
+  para('Perkara di atas adalah dirujuk.', { sebelum: G });
+  bernombor('2.', 'Sukacitanya dimaklumkan bahawa tuan/puan telah dilantik sebagai PENTAKSIR SEKOLAH untuk melaksanakan Pentaksiran Bilik Darjah (PBD) SMK Lunas bagi tahun 2027.');
+  bernombor('3.', 'Pelaksanaan, perekodan dan pelaporan PBD ini hendaklah dilaksanakan melalui Sistem Pengurusan Pentaksiran Bersepadu (SPPB) Kementerian Pendidikan Malaysia seperti ketetapan berikut:');
+  jadual();
+  bernombor('4.', 'Diharapkan dengan pelantikan ini, tuan/puan dapat melaksanakan tugas tersebut sebaiknya dan penuh dedikasi mengikut panduan yang telah ditetapkan.');
+  penutup(true, false);
+  body.appendPageBreak();
+
+  // 2. Akuan Pentaksir
+  rujTarikh(); alamatPengetua();
+  para('Tuan / Puan,', { sebelum: G, jajar: J.LEFT });
+  para('AKUAN TERIMA PELANTIKAN SEBAGAI PENTAKSIR PENTAKSIRAN BILIK DARJAH (PBD) BAGI TAHUN 2027', { sebelum: G, tebal: true, jajar: J.LEFT });
+  const a1 = para('Saya, {{NAMA}}, Mata Pelajaran : {{MATA_PELAJARAN}}', { sebelum: G });
+  tebalSebahagian(a1, '{{NAMA}}'); tebalSebahagian(a1, '{{MATA_PELAJARAN}}');
+  para('Dengan sukacitanya menerima perlantikan jawatan di atas bagi tahun 2027 melalui surat bilangan: SMKL 600-4/2/4 (     ) bertarikh 22 Januari 2027.');
+  penutup(false, true);
+  body.appendPageBreak();
+
+  // 3. Surat Ketua Pentaksir
+  rujTarikh(); penerima();
+  para('Tuan / Puan,', { sebelum: G, jajar: J.LEFT });
+  para('PELANTIKAN SEBAGAI KETUA PENTAKSIR PENTAKSIRAN BILIK DARJAH (PBD)', { sebelum: G, tebal: true, jajar: J.LEFT });
+  para('Dengan hormatnya perkara di atas dirujuk.', { sebelum: G });
+  bernombor('2.', 'Sukacitanya dimaklumkan bahawa tuan/puan telah dilantik sebagai KETUA PENTAKSIR SEKOLAH untuk melaksanakan Pentaksiran Bilik Darjah (PBD) SMK Lunas bagi tahun 2027.');
+  bernombor('3.', 'Dengan perlantikan ini bermakna tuan/puan secara rasminya bertanggungjawab atas perjalanan dan kegiatan unit tersebut dan berkuasa merancang, melaksana dan menilai setiap aktiviti bagi mencapai tujuan dan matlamat unit.');
+  bernombor('4.', 'Semoga dengan perlantikan ini, tuan/puan dapat melaksanakan amanah dan tanggungjawab yang diberikan ini secara profesional dengan penuh komitmen, cekap dan berkesan dan seterusnya dapat meningkatkan prestasi unit Jawatankuasa Induk Pentaksiran Berasaskan Sekolah (PBS).');
+  penutup(true, false);
+  body.appendPageBreak();
+
+  // 4. Akuan Ketua Pentaksir
+  rujTarikh(); alamatPengetua();
+  para('Tuan / Puan,', { sebelum: G, jajar: J.LEFT });
+  para('AKUAN TERIMA PELANTIKAN SEBAGAI KETUA PENTAKSIR PENTAKSIRAN BILIK DARJAH (PBD) BAGI TAHUN 2027', { sebelum: G, tebal: true, jajar: J.LEFT });
+  const a2 = para('Saya, {{NAMA}}, Mata Pelajaran : {{MATA_PELAJARAN}}', { sebelum: G });
+  tebalSebahagian(a2, '{{NAMA}}'); tebalSebahagian(a2, '{{MATA_PELAJARAN}}');
+  para('Dengan sukacitanya menerima perlantikan jawatan di atas bagi tahun 2027 melalui surat bilangan: SMKL 600-4/2/4 (     ) bertarikh 22 Januari 2027.');
+  penutup(false, true);
+
+  try { body.removeChild(pertama); } catch (e) {}
+
+  // Kepala surat: Arial 10 seragam; Telefon sebaris KEDAH; Email di bawah, rapat kanan.
+  const kepala = doc.getHeader();
+  if (kepala) {
+    for (let i = kepala.getNumChildren() - 1; i >= 0; i--) {
+      const el = kepala.getChild(i);
+      if (el.getType() !== DocumentApp.ElementType.PARAGRAPH) continue;
+      const p = el.asParagraph();
+      const teks = p.getText().replace(/\s+/g, ' ').trim();
+      const t = p.editAsText();
+      p.setSpacingBefore(0.1).setSpacingAfter(0.1).setLineSpacing(1);
+      if (/KEDAH DARUL AMAN/.test(teks)) {
+        t.setText('KEDAH DARUL AMAN.' + ' '.repeat(72) + 'Telefon : 04 – 4848773');
+        p.setIndentStart(72).setIndentFirstLine(72);
+      } else if (/Email Rasmi/.test(teks)) {
+        p.setAlignment(J.RIGHT).setIndentStart(0).setIndentFirstLine(0);
+        t.setText('Email Rasmi : KEA5069@moe.edu.my');
+        t.setLinkUrl(14, 31, 'mailto:KEA5069@moe.edu.my');
+      } else if (teks.length) {
+        // Jangan guna setText di sini: perenggan ini mungkin memegang logo. Buang ruang di depan sahaja.
+        const m = t.getText().match(/^[\s\u200B]+/);
+        if (m && m[0].length < t.getText().length) t.deleteText(0, m[0].length - 1);
+        p.setIndentStart(72).setIndentFirstLine(72);
+      }
+      if (t.getText().length) {
+        t.setFontFamily(FON).setFontSize(SZ).setBold(/KEMENTERIAN/.test(teks));
+        if (/Email Rasmi/.test(teks)) t.setForegroundColor(14, 31, '#1155CC').setUnderline(14, 31, true);
+      }
+    }
+  }
+
+  // Kaki surat: makluman pelantikan digital (7 pt)
+  let kaki = doc.getFooter();
+  if (!kaki) kaki = doc.addFooter();
+  kaki.clear();
+  const kp = (teks, tebal) => {
+    const p = kaki.appendParagraph(teks);
+    p.setSpacingBefore(0.1).setSpacingAfter(0.1).setLineSpacing(1).setAlignment(J.JUSTIFY);
+    p.editAsText().setFontFamily(FON).setFontSize(7).setBold(!!tebal);
+  };
+  kp('MAKLUMAN PELANTIKAN DIGITAL', true);
+  kp('Surat pelantikan ini dikeluarkan secara digital. Penerima dikehendaki menyemak maklumat pelantikan dan membuat pengesahan penerimaan melalui Sistem Pengurusan Surat Lantikan PBD SMK Lunas.');
+  kp('Pengesahan penerimaan yang dibuat melalui sistem akan direkodkan sebagai bukti penerimaan pelantikan.');
+  try { if (kaki.getNumChildren() > 3 && kaki.getChild(0).asParagraph().getText() === '') kaki.removeChild(kaki.getChild(0)); } catch (e) {}
+
+  // Paksa Arial pada seluruh badan, kepala dan kaki surat
+  [body, doc.getHeader(), doc.getFooter()].forEach(sek => {
+    if (!sek) return;
+    const tx = sek.editAsText();
+    const n = tx.getText().length;
+    if (n) { tx.setFontFamily(0, n - 1, FON); }
+    const at = {}; at[DocumentApp.Attribute.FONT_FAMILY] = FON;
+    try { sek.setAttributes(at); } catch (e) {}
+  });
+  doc.saveAndClose();
+  return 'Templat siap dibina semula.';
 }
