@@ -239,6 +239,7 @@ function janaFail(namaFail, jenis, bahagian, nama, rekodDigital, mapel) {
   const ganti = { NAMA: nama, MATA_PELAJARAN: senaraiMapel(mapel), RUJ: CONFIG.RUJ, TARIKH: CONFIG.TARIKH, TAHUN: CONFIG.TAHUN,
                   PERTENGAHAN: CONFIG.PERTENGAHAN, AKHIR_SESI: CONFIG.AKHIR_SESI, AKHIR_REKOD: CONFIG.AKHIR_REKOD };
   samakanFonMapel(body);
+  rapatKanan(doc, body);
   Object.keys(ganti).forEach(k => body.replaceText('\\{\\{' + k + '\\}\\}', ganti[k]));
 
   // 1. Pisahkan blok Pentaksir (hal 1-2) dan Ketua (hal 3-4) pada "Ruj. Kami" sebelum "PELANTIKAN SEBAGAI KETUA".
@@ -357,21 +358,67 @@ function samakanFonMapel(body) {
   }
 }
 
-// Muatkan surat/akuan dalam satu halaman: buang baris kosong, jarak baris tunggal, jarak 6pt selepas perenggan.
+// Muatkan surat/akuan dalam satu halaman tanpa hilang susunan:
+// jarak baris tunggal, tiada jarak tambahan selepas perenggan, dan baris kosong berganda dijadikan satu.
 function padatkan(body) {
+  let kosongSelepas = false;   // perenggan di bawah (sudah diproses) kosong?
   for (let i = body.getNumChildren() - 2; i >= 0; i--) {
     const el = body.getChild(i);
-    if (el.getType() !== DocumentApp.ElementType.PARAGRAPH) continue;
+    if (el.getType() !== DocumentApp.ElementType.PARAGRAPH) { kosongSelepas = false; continue; }
     const p = el.asParagraph();
     let adaImej = p.getPositionedImages().length > 0;
     for (let j = 0; j < p.getNumChildren() && !adaImej; j++) {
       const t = p.getChild(j).getType();
       if (t === DocumentApp.ElementType.INLINE_IMAGE || t === DocumentApp.ElementType.INLINE_DRAWING) adaImej = true;
     }
-    if (p.getText().trim() === '' && !adaImej) {
+    const kosong = p.getText().trim() === '' && !adaImej;
+    if (kosong && kosongSelepas) {
       try { body.removeChild(p); continue; } catch (e) {}
     }
-    p.setLineSpacing(1).setSpacingBefore(0).setSpacingAfter(6);
+    p.setLineSpacing(1).setSpacingBefore(0).setSpacingAfter(0);
+    kosongSelepas = kosong;
+  }
+}
+
+// Telefon, Email Rasmi, Ruj. Kami dan Tarikh dirapatkan ke kanan (buang ruang kosong di depan).
+function rapatKanan(doc, body) {
+  const kanan = DocumentApp.HorizontalAlignment.RIGHT;
+  const bersih = (p) => {
+    const t = p.editAsText();
+    const teks = t.getText();
+    const m = teks.match(/^\s+/);
+    if (m) t.deleteText(0, m[0].length - 1);
+    const akhir = t.getText().match(/\s+$/);
+    if (akhir) { const n = t.getText().length; t.deleteText(n - akhir[0].length, n - 1); }
+  };
+  // Badan surat: Ruj. Kami dan Tarikh
+  for (let i = 0; i < body.getNumChildren(); i++) {
+    const el = body.getChild(i);
+    if (el.getType() !== DocumentApp.ElementType.PARAGRAPH) continue;
+    const p = el.asParagraph();
+    const teks = p.getText().trim();
+    if (/^Ruj\.?\s*Kami/i.test(teks) || /^Tarikh\s*:/i.test(teks)) { bersih(p); p.setAlignment(kanan); p.setIndentStart(0).setIndentFirstLine(0); }
+  }
+  // Kepala surat: Telefon dan Email Rasmi
+  const kepala = doc.getHeader();
+  if (!kepala) return;
+  for (let i = kepala.getNumChildren() - 1; i >= 0; i--) {
+    const el = kepala.getChild(i);
+    if (el.getType() !== DocumentApp.ElementType.PARAGRAPH) continue;
+    const p = el.asParagraph();
+    const teks = p.getText();
+    const iTel = teks.indexOf('Telefon');
+    if (iTel > 0 && teks.slice(0, iTel).trim() !== '') {
+      // Pisahkan "KEDAH DARUL AMAN." (kiri) dan "Telefon ..." (kanan)
+      const salin = p.copy();
+      kepala.insertParagraph(i + 1, salin);
+      const t1 = p.editAsText(); t1.deleteText(iTel, t1.getText().length - 1);
+      bersih(p);
+      const t2 = salin.editAsText(); t2.deleteText(0, iTel - 1);
+      bersih(salin); salin.setAlignment(kanan);
+    } else if (/^\s*(Telefon|Email Rasmi)/.test(teks)) {
+      bersih(p); p.setAlignment(kanan); p.setIndentStart(0).setIndentFirstLine(0);
+    }
   }
 }
 
